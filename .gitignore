@@ -131,3 +131,9 @@ nb-configuration.xml
 /results/
 /phpunit*.xml
 /.phpunit.*.cache
+
+work/secrets/*
+!work/secrets/README.md
+!work/secrets/*.example
+.env.*
+!.env.example
