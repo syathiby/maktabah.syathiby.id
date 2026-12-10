@@ -42,6 +42,12 @@ if (session()->getFlashdata('msg')) : ?>
               </div>
               <div class="d-flex gap-2 justify-content-end gap-2">
                 <div>
+                  <a href="<?= base_url("admin/members/card/{$member['uid']}"); ?>" class="btn btn-outline-primary w-100">
+                    <i class="ti ti-printer"></i>
+                    Cetak kartu
+                  </a>
+                </div>
+                <div>
                   <a href="<?= base_url("admin/members/{$member['uid']}/edit"); ?>" class="btn btn-primary w-100">
                     <i class="ti ti-edit"></i>
                     Edit
@@ -70,6 +76,9 @@ if (session()->getFlashdata('msg')) : ?>
                       'Alamat'        => $member['address'],
                       'Tanggal lahir' => empty($member['date_of_birth']) ? '-' : Time::parse($member['date_of_birth'], locale: 'id')->toLocalizedString('d MMMM Y'),
                       'Jenis kelamin' => $member['gender'] == 'Male' ? 'Laki-laki' : 'Perempuan',
+                      'NIS/NIM'       => $member['nis_nim'] ?? '-',
+                      'Kelas/Prodi'   => $member['class_prodi'] ?? '-',
+                      'Status'        => ($member['status'] ?? 'active') === 'active' ? 'Aktif' : 'Diblokir',
                     ];
                     ?>
                     <table>

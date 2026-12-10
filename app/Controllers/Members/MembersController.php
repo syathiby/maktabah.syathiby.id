@@ -184,6 +184,9 @@ class MembersController extends ResourceController
             'address'       => 'required|string|min_length[5]|max_length[511]',
             'date_of_birth' => 'required|valid_date',
             'gender'        => 'required|alpha_numeric_punct',
+            'nis_nim'       => 'permit_empty|string|max_length[50]',
+            'class_prodi'   => 'permit_empty|string|max_length[100]',
+            'status'        => 'permit_empty|in_list[active,blocked]',
         ])) {
             $data = [
                 'validation' => \Config\Services::validation(),
@@ -221,7 +224,10 @@ class MembersController extends ResourceController
             'address'       => $this->request->getVar('address'),
             'date_of_birth' => $this->request->getVar('date_of_birth'),
             'gender'        => $this->request->getVar('gender'),
-            'qr_code'       => $qrCode
+            'qr_code'       => $qrCode,
+            'nis_nim'       => $this->request->getVar('nis_nim'),
+            'class_prodi'   => $this->request->getVar('class_prodi'),
+            'status'        => $this->request->getVar('status') ?: 'active',
         ])) {
             $data = [
                 'validation' => \Config\Services::validation(),
@@ -278,6 +284,9 @@ class MembersController extends ResourceController
             'address'       => 'required|string|min_length[5]|max_length[511]',
             'date_of_birth' => 'required|valid_date',
             'gender'        => 'required|alpha_numeric_punct',
+            'nis_nim'       => 'permit_empty|string|max_length[50]',
+            'class_prodi'   => 'permit_empty|string|max_length[100]',
+            'status'        => 'permit_empty|in_list[active,blocked]',
         ])) {
             $data = [
                 'member'     => $member,
@@ -327,7 +336,10 @@ class MembersController extends ResourceController
             'address'       => $this->request->getVar('address'),
             'date_of_birth' => $this->request->getVar('date_of_birth'),
             'gender'        => $this->request->getVar('gender'),
-            'qr_code'       => $qrCode
+            'qr_code'       => $qrCode,
+            'nis_nim'       => $this->request->getVar('nis_nim'),
+            'class_prodi'   => $this->request->getVar('class_prodi'),
+            'status'        => $this->request->getVar('status') ?: 'active',
         ])) {
             $data = [
                 'validation' => \Config\Services::validation(),
@@ -364,5 +376,54 @@ class MembersController extends ResourceController
 
         session()->setFlashdata(['msg' => 'Member deleted successfully']);
         return redirect()->to('admin/members');
+    }
+
+    public function updateStatus($uid = null)
+    {
+        $member = $this->memberModel->where('uid', $uid)->first();
+
+        if (empty($member)) {
+            session()->setFlashdata(['msg' => 'Member not found', 'error' => true]);
+            return redirect()->to('admin/members');
+        }
+
+        $status = ($member['status'] ?? 'active') === 'active' ? 'blocked' : 'active';
+
+        if (!$this->memberModel->update($member['id'], ['status' => $status])) {
+            session()->setFlashdata(['msg' => 'Update failed', 'error' => true]);
+            return redirect()->to('admin/members');
+        }
+
+        session()->setFlashdata([
+            'msg'   => $status === 'blocked' ? 'Anggota diblokir, tidak bisa melakukan peminjaman' : 'Anggota diaktifkan kembali',
+            'error' => false,
+        ]);
+
+        return redirect()->to('admin/members');
+    }
+
+    public function card($uid = null)
+    {
+        $member = $this->memberModel->where('uid', $uid)->first();
+
+        if (empty($member)) {
+            throw new PageNotFoundException('Member not found');
+        }
+
+        if (empty($member['qr_code']) || !file_exists(MEMBERS_QR_CODE_PATH . $member['qr_code'])) {
+            $qrGenerator = new QRGenerator();
+            $qrCodeLabel = $member['first_name'] . ($member['last_name'] ? ' ' . $member['last_name'] : '');
+            $qrCode = $qrGenerator->generateQRCode(
+                $member['uid'],
+                labelText: $qrCodeLabel,
+                dir: MEMBERS_QR_CODE_PATH,
+                filename: $qrCodeLabel
+            );
+
+            $this->memberModel->update($member['id'], ['qr_code' => $qrCode]);
+            $member = $this->memberModel->where('uid', $uid)->first();
+        }
+
+        return view('members/card', ['member' => $member]);
     }
 }

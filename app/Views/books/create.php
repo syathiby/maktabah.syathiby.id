@@ -42,6 +42,14 @@
             </div>
           </div>
           <div class="mb-3">
+            <label for="ebook" class="form-label">File e-book (PDF)</label>
+            <input class="form-control <?php if ($validation->hasError('ebook')) : ?>is-invalid<?php endif ?>" type="file" id="ebook" name="ebook" accept="application/pdf">
+            <div class="invalid-feedback">
+              <?= $validation->getError('ebook'); ?>
+            </div>
+            <div class="form-text">Format PDF, maksimal 20 MB.</div>
+          </div>
+          <div class="mb-3">
             <label for="title" class="form-label">Judul buku</label>
             <input type="text" class="form-control <?php if ($validation->hasError('title')) : ?>is-invalid<?php endif ?>" id="title" name="title" value="<?= $oldInput['title'] ?? ''; ?>" required>
             <div class="invalid-feedback">

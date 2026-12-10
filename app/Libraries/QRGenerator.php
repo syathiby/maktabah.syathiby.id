@@ -68,4 +68,17 @@ class QRGenerator
 
         return $filename;
     }
+
+    public function generateQRCodeString(
+        string $data,
+        string $labelText = null
+    ): string {
+        return $this->writer
+            ->write(
+                qrCode: $this->qrCode->setData($data),
+                label: $labelText ? $this->label->setText(toValidUtf8($labelText)) : null,
+                logo: null
+            )
+            ->getString();
+    }
 }

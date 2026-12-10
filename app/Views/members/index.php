@@ -45,10 +45,13 @@
           <tr>
             <th scope="col">#</th>
             <th scope="col">Nama lengkap</th>
+            <th scope="col">NIS/NIM</th>
+            <th scope="col">Kelas/Prodi</th>
             <th scope="col">Email</th>
             <th scope="col">Phone</th>
             <th scope="col">Alamat</th>
             <th scope="col">Jenis kelamin</th>
+            <th scope="col" class="text-center">Status</th>
             <th scope="col" class="text-center">Aksi</th>
           </tr>
         </thead>
@@ -56,7 +59,7 @@
           <?php $i = 1 + ($itemPerPage * ($currentPage - 1)) ?>
           <?php if (empty($members)) : ?>
             <tr>
-              <td class="text-center" colspan="7"><b>Tidak ada data</b></td>
+              <td class="text-center" colspan="9"><b>Tidak ada data</b></td>
             </tr>
           <?php endif; ?>
           <?php foreach ($members as $key => $member) : ?>
@@ -67,15 +70,33 @@
                   <b><?= $member['first_name'] . ' ' . $member['last_name']; ?></b>
                 </a>
               </td>
+              <td><?= $member['nis_nim'] ?? '-'; ?></td>
+              <td><?= $member['class_prodi'] ?? '-'; ?></td>
               <td><?= $member['email']; ?></td>
               <td><?= $member['phone']; ?></td>
               <td><?= $member['address']; ?></td>
               <td><?= $member['gender']; ?></td>
+              <td class="text-center">
+                <?php if (($member['status'] ?? 'active') === 'active') : ?>
+                  <span class="badge bg-success rounded-3 fw-semibold text-black">Aktif</span>
+                <?php else : ?>
+                  <span class="badge bg-danger rounded-3 fw-semibold">Diblokir</span>
+                <?php endif; ?>
+              </td>
               <td>
-                <div class="d-flex justify-content-center gap-2">
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                  <a href="<?= base_url("admin/members/card/{$member['uid']}"); ?>" class="btn btn-outline-primary mb-2">
+                    Kartu
+                  </a>
                   <a href="<?= base_url("admin/members/{$member['uid']}/edit"); ?>" class="btn btn-primary mb-2">
                     Edit
                   </a>
+                  <form action="<?= base_url("admin/members/status/{$member['uid']}"); ?>" method="post">
+                    <?= csrf_field(); ?>
+                    <button type="submit" class="btn btn-warning mb-2">
+                      <?= ($member['status'] ?? 'active') === 'active' ? 'Blokir' : 'Aktifkan'; ?>
+                    </button>
+                  </form>
                   <form action="<?= base_url("admin/members/{$member['uid']}"); ?>" method="post">
                     <?= csrf_field(); ?>
                     <input type="hidden" name="_method" value="DELETE">

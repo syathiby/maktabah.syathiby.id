@@ -22,7 +22,10 @@ class MemberModel extends Model
         'address',
         'date_of_birth',
         'gender',
-        'qr_code'
+        'qr_code',
+        'nis_nim',
+        'class_prodi',
+        'status',
     ];
 
     // Dates

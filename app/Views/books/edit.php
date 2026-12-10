@@ -45,6 +45,23 @@
             </div>
           </div>
           <div class="mb-3">
+            <label for="ebook" class="form-label">File e-book (PDF)</label>
+            <?php if (! empty($book['ebook_file'])) : ?>
+              <div class="mb-2">
+                <a href="<?= base_url(EBOOK_URI . $book['ebook_file']); ?>" target="_blank" class="text-primary">
+                  <i class="ti ti-file-text"></i>
+                  <?= $book['ebook_original_name'] ?? $book['ebook_file']; ?>
+                </a>
+                <span class="text-muted fs-3">- kosongkan file bila tidak diubah.</span>
+              </div>
+            <?php endif; ?>
+            <input class="form-control <?php if ($validation->hasError('ebook')) : ?>is-invalid<?php endif ?>" type="file" id="ebook" name="ebook" accept="application/pdf">
+            <div class="invalid-feedback">
+              <?= $validation->getError('ebook'); ?>
+            </div>
+            <div class="form-text">Format PDF, maksimal 20 MB.</div>
+          </div>
+          <div class="mb-3">
             <label for="title" class="form-label">Judul buku</label>
             <input type="text" class="form-control <?php if ($validation->hasError('title')) : ?>is-invalid<?php endif ?>" id="title" name="title" value="<?= $oldInput['title'] ?? $book['title']; ?>" required>
             <div class="invalid-feedback">

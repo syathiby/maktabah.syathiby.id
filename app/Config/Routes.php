@@ -40,10 +40,15 @@ $routes->group('admin', ['filter' => 'session'], static function (RouteCollectio
     $routes->get('/', 'Dashboard\DashboardController');
     $routes->get('dashboard', 'Dashboard\DashboardController::dashboard');
 
+    $routes->get('members/card/(:any)', 'Members\MembersController::card/$1');
+    $routes->post('members/status/(:any)', 'Members\MembersController::updateStatus/$1');
     $routes->resource('members', ['controller' => 'Members\MembersController']);
     $routes->resource('books', ['controller' => 'Books\BooksController']);
     $routes->resource('categories', ['controller' => 'Books\CategoriesController']);
     $routes->resource('racks', ['controller' => 'Books\RacksController']);
+
+    $routes->get('book-labels/qr/(:any)', 'Books\BooksController::labelQr/$1');
+    $routes->get('book-labels/(:any)', 'Books\BooksController::labels/$1');
 
     $routes->get('quick-scan', 'Books\QuickScanController::index');
     $routes->get('quick-scan/lookup', 'Books\QuickScanController::lookup');

@@ -63,3 +63,28 @@ function deleteLoansQRCode(string|null $filename): bool
         return false;
     }
 }
+
+/**
+ * save book e-book PDF and returns string value filename
+ * */
+function uploadBookEbook(\CodeIgniter\HTTP\Files\UploadedFile|null $ebook): string|null
+{
+    $ebookFileName = $ebook->getRandomName();
+    $save = $ebook->move(EBOOK_PATH, $ebookFileName);
+
+    return $save ? $ebookFileName : null;
+}
+
+/**
+ * delete former e-book file if it exists
+ * */
+function deleteBookEbook(string|null $filename): bool
+{
+    $filePath = EBOOK_PATH . DIRECTORY_SEPARATOR . $filename;
+
+    if (!empty($filename) && file_exists($filePath)) {
+        return unlink($filePath);
+    } else {
+        return false;
+    }
+}
