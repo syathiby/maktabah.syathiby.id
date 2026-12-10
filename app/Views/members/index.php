@@ -70,8 +70,8 @@
                   <b><?= $member['first_name'] . ' ' . $member['last_name']; ?></b>
                 </a>
               </td>
-              <td><?= $member['nis_nim'] ?? '-'; ?></td>
-              <td><?= $member['class_prodi'] ?? '-'; ?></td>
+              <td><?= esc($member['nis_nim'] ?? '-'); ?></td>
+              <td><?= esc($member['class_prodi'] ?? '-'); ?></td>
               <td><?= $member['email']; ?></td>
               <td><?= $member['phone']; ?></td>
               <td><?= $member['address']; ?></td>

@@ -223,18 +223,3 @@ function getActiveLoansByExemplar(int $exemplarId): array
         ->get()
         ->getResultArray();
 }
-
-/**
- * Lists the exemplars of a book that are lent on a running loan.
- */
-function getExemplarsOfLoan(int $loanId): array
-{
-    $model = new LoanExemplarModel;
-
-    return $model->select('book_exemplars.id, book_exemplars.code, book_exemplars.status, book_exemplars.book_id')
-        ->join('book_exemplars', 'book_exemplars.id = loan_exemplars.exemplar_id', 'inner')
-        ->where('loan_exemplars.loan_id', $loanId)
-        ->where('loan_exemplars.returned_at', null)
-        ->get()
-        ->getResultArray();
-}

@@ -112,8 +112,8 @@
             <div class="d-flex align-items-center mb-3">
               <span class="badge bg-primary me-3"><?= $index + 1; ?></span>
               <div class="flex-grow-1">
-                <a href="<?= base_url('admin/books/' . $book['slug']); ?>" class="text-dark fw-semibold d-block"><?= $book['title']; ?></a>
-                <span class="text-muted fs-3"><?= $book['author']; ?></span>
+                <a href="<?= base_url('admin/books/' . $book['slug']); ?>" class="text-dark fw-semibold d-block"><?= esc($book['title']); ?></a>
+                <span class="text-muted fs-3"><?= esc($book['author']); ?></span>
               </div>
               <span class="badge bg-info-lt text-info"><?= $book['loan_count']; ?>x</span>
             </div>
@@ -155,10 +155,10 @@
                 <?php foreach ($dueAlerts as $alert) : ?>
                   <tr>
                     <td>
-                      <a href="<?= base_url('admin/loans/' . $alert['uid']); ?>" class="text-dark fw-semibold"><?= $alert['title']; ?></a>
+                      <a href="<?= base_url('admin/loans/' . $alert['uid']); ?>" class="text-dark fw-semibold"><?= esc($alert['title']); ?></a>
                       <span class="d-block text-muted fs-3"><?= $alert['rack'] ? 'Rak ' . $alert['rack'] : ''; ?></span>
                     </td>
-                    <td><?= $alert['first_name'] . ($alert['last_name'] ? ' ' . $alert['last_name'] : ''); ?></td>
+                    <td><?= esc(trim($alert['first_name'] . ' ' . ($alert['last_name'] ?? ''))); ?></td>
                     <td><?= \CodeIgniter\I18n\Time::parse($alert['due_date'], locale: 'id')->toLocalizedString('d MMMM Y'); ?></td>
                     <td class="text-center">
                       <?php if ($alert['days_left'] < 0) : ?>

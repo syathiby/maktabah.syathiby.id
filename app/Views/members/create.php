@@ -95,14 +95,14 @@
       <div class="row">
         <div class="col-12 col-md-6 mb-3">
           <label for="nis_nim" class="form-label">NIS/NIM</label>
-          <input type="text" class="form-control <?php if ($validation->hasError('nis_nim')) : ?>is-invalid<?php endif ?>" id="nis_nim" name="nis_nim" value="<?= $oldInput['nis_nim'] ?? ''; ?>" placeholder="2401">
+          <input type="text" class="form-control <?php if ($validation->hasError('nis_nim')) : ?>is-invalid<?php endif ?>" id="nis_nim" name="nis_nim" value="<?= esc($oldInput['nis_nim'] ?? ''); ?>" placeholder="2401">
           <div class="invalid-feedback">
             <?= $validation->getError('nis_nim'); ?>
           </div>
         </div>
         <div class="col-12 col-md-6 mb-3">
           <label for="class_prodi" class="form-label">Kelas / Prodi</label>
-          <input type="text" class="form-control <?php if ($validation->hasError('class_prodi')) : ?>is-invalid<?php endif ?>" id="class_prodi" name="class_prodi" value="<?= $oldInput['class_prodi'] ?? ''; ?>" placeholder="X-A">
+          <input type="text" class="form-control <?php if ($validation->hasError('class_prodi')) : ?>is-invalid<?php endif ?>" id="class_prodi" name="class_prodi" value="<?= esc($oldInput['class_prodi'] ?? ''); ?>" placeholder="X-A">
           <div class="invalid-feedback">
             <?= $validation->getError('class_prodi'); ?>
           </div>

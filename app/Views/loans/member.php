@@ -27,10 +27,10 @@
               <td>
                 <b><?= $member['first_name'] . ' ' . $member['last_name']; ?></b>
               </td>
-              <td><?= $member['nis_nim'] ?? '-'; ?></td>
+              <td><?= esc($member['nis_nim'] ?? '-'); ?></td>
               <td><?= $member['email']; ?></td>
               <td><?= $member['phone']; ?></td>
-              <td><?= $member['class_prodi'] ?? '-'; ?></td>
+              <td><?= esc($member['class_prodi'] ?? '-'); ?></td>
               <td class="text-center">
                 <?php if ($isActive) : ?>
                   <span class="badge bg-success rounded-3 fw-semibold text-black">Aktif</span>

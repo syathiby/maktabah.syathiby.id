@@ -444,8 +444,9 @@ class LoansController extends ResourceController
         }
 
         $borrowed = countMemberBorrowedBooks((int) $member['id']);
+        $remaining = getMemberLoanQuota((int) $member['id']);
 
-        if ($borrowed + $requestedTotal > MAX_BOOKS_PER_MEMBER) {
+        if ($requestedTotal > $remaining) {
             session()->setFlashdata([
                 'msg'   => "Anggota sudah meminjam {$borrowed} buku. Batas maksimal peminjaman adalah " . MAX_BOOKS_PER_MEMBER . ' buku.',
                 'error' => true,

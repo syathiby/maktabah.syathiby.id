@@ -76,8 +76,8 @@ if (session()->getFlashdata('msg')) : ?>
                       'Alamat'        => $member['address'],
                       'Tanggal lahir' => empty($member['date_of_birth']) ? '-' : Time::parse($member['date_of_birth'], locale: 'id')->toLocalizedString('d MMMM Y'),
                       'Jenis kelamin' => $member['gender'] == 'Male' ? 'Laki-laki' : 'Perempuan',
-                      'NIS/NIM'       => $member['nis_nim'] ?? '-',
-                      'Kelas/Prodi'   => $member['class_prodi'] ?? '-',
+                      'NIS/NIM'       => esc($member['nis_nim'] ?? '-'),
+                      'Kelas/Prodi'   => esc($member['class_prodi'] ?? '-'),
                       'Status'        => ($member['status'] ?? 'active') === 'active' ? 'Aktif' : 'Diblokir',
                     ];
                     ?>

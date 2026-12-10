@@ -12,28 +12,28 @@
       <?= $isBorrowed ? 'Sedang Dipinjam' : 'Tersedia'; ?>
     </span>
   </div>
-  <h4 class="mb-1"><?= $exemplar['title']; ?></h4>
-  <p class="text-muted mb-4"><?= $exemplar['author']; ?></p>
+  <h4 class="mb-1"><?= esc($exemplar['title']); ?></h4>
+  <p class="text-muted mb-4"><?= esc($exemplar['author']); ?></p>
   <div class="row g-3">
     <div class="col-6 col-sm-4">
       <div class="text-muted fs-3">Kode label</div>
-      <div class="fw-semibold"><?= $exemplar['code']; ?></div>
+      <div class="fw-semibold"><?= esc($exemplar['code']); ?></div>
     </div>
     <div class="col-6 col-sm-4">
       <div class="text-muted fs-3">Lokasi rak</div>
-      <div class="fw-semibold"><?= $rackLabel; ?></div>
+      <div class="fw-semibold"><?= esc($rackLabel); ?></div>
     </div>
     <div class="col-6 col-sm-4">
       <div class="text-muted fs-3">Kategori</div>
-      <div class="fw-semibold"><?= ! empty($exemplar['category']) ? $exemplar['category'] : '-'; ?></div>
+      <div class="fw-semibold"><?= ! empty($exemplar['category']) ? esc($exemplar['category']) : '-'; ?></div>
     </div>
     <div class="col-6 col-sm-4">
       <div class="text-muted fs-3">Penerbit</div>
-      <div class="fw-semibold"><?= $exemplar['publisher']; ?></div>
+      <div class="fw-semibold"><?= esc($exemplar['publisher']); ?></div>
     </div>
     <div class="col-6 col-sm-4">
       <div class="text-muted fs-3">Tahun terbit</div>
-      <div class="fw-semibold"><?= $exemplar['year']; ?></div>
+      <div class="fw-semibold"><?= esc($exemplar['year']); ?></div>
     </div>
     <div class="col-6 col-sm-4">
       <div class="text-muted fs-3">Eksemplar tersedia</div>
@@ -47,7 +47,7 @@
       <?php foreach ($activeLoans as $loan) : ?>
         <li class="list-group-item px-0">
           <a href="<?= base_url('admin/loans/' . $loan['uid']); ?>" class="fw-semibold text-dark">
-            <?= $loan['first_name'] . (! empty($loan['last_name']) ? ' ' . $loan['last_name'] : ''); ?>
+            <?= esc(trim($loan['first_name'] . ' ' . (! empty($loan['last_name']) ? $loan['last_name'] : ''))); ?>
           </a>
           <span class="text-muted fs-3 d-block">
             Jatuh tempo <?= \CodeIgniter\I18n\Time::parse($loan['due_date'], locale: 'id')->toLocalizedString('d MMMM Y'); ?>

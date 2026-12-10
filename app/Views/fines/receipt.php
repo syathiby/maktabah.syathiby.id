@@ -126,15 +126,15 @@ $receiptNumber = 'BKD-' . str_pad((string) $return['fine_id'], 5, '0', STR_PAD_L
               </tr>
               <tr>
                 <td>Nama anggota</td>
-                <td><?= $return['first_name'] . ' ' . ($return['last_name'] ?? ''); ?></td>
+                <td><?= esc(trim($return['first_name'] . ' ' . ($return['last_name'] ?? ''))); ?></td>
               </tr>
               <tr>
                 <td>NIS/NIM</td>
-                <td><?= $return['nis_nim'] ?? '-'; ?></td>
+                <td><?= esc($return['nis_nim'] ?? '-'); ?></td>
               </tr>
               <tr>
                 <td>Kelas / Prodi</td>
-                <td><?= $return['class_prodi'] ?? '-'; ?></td>
+                <td><?= esc($return['class_prodi'] ?? '-'); ?></td>
               </tr>
             </table>
           </div>
@@ -142,7 +142,7 @@ $receiptNumber = 'BKD-' . str_pad((string) $return['fine_id'], 5, '0', STR_PAD_L
             <table class="receipt-table">
               <tr>
                 <td>Judul buku</td>
-                <td><?= $return['title']; ?></td>
+                <td><?= esc($return['title']); ?></td>
               </tr>
               <tr>
                 <td>Jumlah</td>

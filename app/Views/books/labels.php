@@ -77,7 +77,7 @@
           <i class="ti ti-arrow-left"></i>
           Kembali
         </a>
-        <h5 class="card-title fw-semibold mt-3 mb-1">Label buku: <?= $book['title']; ?></h5>
+        <h5 class="card-title fw-semibold mt-3 mb-1">Label buku: <?= esc($book['title']); ?></h5>
         <p class="mb-0 text-muted fs-3">
           <?= count($exemplars); ?> label untuk ditempel pada buku. Cetak lalu potong mengikuti garis.
         </p>
@@ -91,9 +91,9 @@
     <div class="label-sheet">
       <?php foreach ($exemplars as $exemplar) : ?>
         <div class="book-label">
-          <img src="<?= base_url('admin/book-labels/qr/' . $exemplar['code']); ?>" alt="<?= $exemplar['code']; ?>">
-          <div class="label-code"><?= $exemplar['code']; ?></div>
-          <div class="label-title"><?= $book['title']; ?></div>
+          <img src="<?= base_url('admin/book-labels/qr/' . $exemplar['code']); ?>" alt="<?= esc($exemplar['code']); ?>">
+          <div class="label-code"><?= esc($exemplar['code']); ?></div>
+          <div class="label-title"><?= esc($book['title']); ?></div>
         </div>
       <?php endforeach; ?>
     </div>

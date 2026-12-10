@@ -110,15 +110,15 @@
         <div class="row">
           <div class="col-8">
             <div class="field-label">Nama</div>
-            <div class="field-value"><?= $member['first_name'] . ' ' . ($member['last_name'] ?? ''); ?></div>
+            <div class="field-value"><?= esc(trim($member['first_name'] . ' ' . ($member['last_name'] ?? ''))); ?></div>
             <div class="field-label">NIS/NIM</div>
-            <div class="field-value"><?= $member['nis_nim'] ?? '-'; ?></div>
+            <div class="field-value"><?= esc($member['nis_nim'] ?? '-'); ?></div>
             <div class="field-label">Kelas / Prodi</div>
-            <div class="field-value"><?= $member['class_prodi'] ?? '-'; ?></div>
+            <div class="field-value"><?= esc($member['class_prodi'] ?? '-'); ?></div>
           </div>
           <div class="col-4 text-center">
             <img class="qr" src="<?= base_url(MEMBERS_QR_CODE_URI . $member['qr_code']); ?>" alt="QR anggota">
-            <div class="member-code"><?= $member['uid']; ?></div>
+            <div class="member-code"><?= esc($member['uid']); ?></div>
           </div>
         </div>
       </div>
