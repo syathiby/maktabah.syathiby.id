@@ -114,8 +114,12 @@
 <?= $this->section('scripts') ?>
 <script src="<?= base_url("assets/libs/html5-qrcode/html5-qrcode.min.js") ?>"></script>
 <script>
+  function escapeHtml(value) {
+    return $('<div>').text(value == null ? '' : value).html();
+  }
+
   function showScanAlert(message, isError) {
-    document.querySelector('#scanAlert').innerHTML = '<div class="alert ' + (isError ? 'alert-danger' : 'alert-success') + ' py-2">' + message + '</div>';
+    document.querySelector('#scanAlert').innerHTML = '<div class="alert ' + (isError ? 'alert-danger' : 'alert-success') + ' py-2">' + escapeHtml(message) + '</div>';
   }
 
   function scanBookCode(code) {
@@ -204,6 +208,7 @@
   }
 
   function addBook(book) {
+    const safeTitle = $('<div>').text(book.title).html();
     const bookCard = `<li id="${book.slug}">
           <div class="card border border-2 border-primary overflow-hidden position-relative" style="height: 160px; max-width: 355px;">
             <div class="card-body">
@@ -211,7 +216,7 @@
               </div>
               <div class="d-flex align-items-start" style="margin-left: 100px;">
                 <div>
-                  <p style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; width: 150px;"><b>${book.title}</b></p>
+                  <p style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; width: 150px;"><b>${safeTitle}</b></p>
                   <b>Sisa stock: ${book.stock}</b>
                 </div>
                 <div class="ps-2">

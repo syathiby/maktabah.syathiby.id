@@ -96,8 +96,12 @@
     });
   }
 
+  function escapeHtml(value) {
+    return $('<div>').text(value == null ? '' : value).html();
+  }
+
   function showLoanAlert(message, isError) {
-    $('#loanResult').html('<div class="alert ' + (isError ? 'alert-danger' : 'alert-success') + ' mt-4">' + message + '</div>');
+    $('#loanResult').html('<div class="alert ' + (isError ? 'alert-danger' : 'alert-success') + ' mt-4">' + escapeHtml(message) + '</div>');
   }
 
   function scanCode(code) {
@@ -136,8 +140,8 @@
         '<div class="card-body">' +
           '<h5 class="card-title fw-semibold mb-3">Konfirmasi Pengembalian</h5>' +
           '<div class="row">' +
-            '<div class="col-12 col-sm-6 mb-2"><span class="text-muted fs-3">Anggota</span><div class="fw-semibold">' + data.member_name + '</div></div>' +
-            '<div class="col-12 col-sm-6 mb-2"><span class="text-muted fs-3">Judul buku</span><div class="fw-semibold">' + data.book_title + '</div></div>' +
+            '<div class="col-12 col-sm-6 mb-2"><span class="text-muted fs-3">Anggota</span><div class="fw-semibold">' + escapeHtml(data.member_name) + '</div></div>' +
+            '<div class="col-12 col-sm-6 mb-2"><span class="text-muted fs-3">Judul buku</span><div class="fw-semibold">' + escapeHtml(data.book_title) + '</div></div>' +
             '<div class="col-12 col-sm-6 mb-2"><span class="text-muted fs-3">Jumlah</span><div class="fw-semibold">' + data.quantity + '</div></div>' +
             '<div class="col-12 col-sm-6 mb-2"><span class="text-muted fs-3">Tenggat</span><div class="fw-semibold">' + data.due_date + '</div></div>' +
           '</div>' +

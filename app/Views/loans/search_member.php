@@ -95,7 +95,8 @@
           return;
         }
 
-        $('#memberResult').html('<h5 class="card-title fw-semibold my-4 text-danger">Anggota tidak dapat dipinjamkan</h5><p class="text-danger">' + response.message + '</p>');
+        const safeMessage = $('<div>').text(response.message).html();
+        $('#memberResult').html('<h5 class="card-title fw-semibold my-4 text-danger">Anggota tidak dapat dipinjamkan</h5><p class="text-danger">' + safeMessage + '</p>');
       },
       error: function(xhr, status, thrown) {
         $('#memberResult').html('<h5 class="card-title fw-semibold my-4 text-danger">Gagal membaca kartu anggota</h5>');
