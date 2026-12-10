@@ -21,7 +21,7 @@
         <h5 class="card-title fw-semibold mb-4">Data Anggota</h5>
       </div>
       <div class="col-12 col-lg-7">
-        <div class="d-flex gap-2 justify-content-md-end">
+        <div class="d-flex flex-wrap gap-2 justify-content-md-end">
           <div>
             <form action="" method="get">
               <div class="input-group mb-3">
@@ -84,24 +84,24 @@
                 <?php endif; ?>
               </td>
               <td>
-                <div class="d-flex flex-wrap justify-content-center gap-2">
-                  <a href="<?= base_url("admin/members/card/{$member['uid']}"); ?>" class="btn btn-outline-primary mb-2">
-                    Kartu
+                <div class="d-flex flex-wrap justify-content-center gap-1">
+                  <a href="<?= base_url("admin/members/card/{$member['uid']}"); ?>" class="btn btn-outline-primary btn-sm mb-2" title="Cetak kartu anggota" aria-label="Cetak kartu anggota">
+                    <i class="ti ti-printer"></i>
                   </a>
-                  <a href="<?= base_url("admin/members/{$member['uid']}/edit"); ?>" class="btn btn-primary mb-2">
-                    Edit
+                  <a href="<?= base_url("admin/members/{$member['uid']}/edit"); ?>" class="btn btn-primary btn-sm mb-2" title="Edit anggota" aria-label="Edit anggota">
+                    <i class="ti ti-edit"></i>
                   </a>
                   <form action="<?= base_url("admin/members/status/{$member['uid']}"); ?>" method="post">
                     <?= csrf_field(); ?>
-                    <button type="submit" class="btn btn-warning mb-2">
-                      <?= ($member['status'] ?? 'active') === 'active' ? 'Blokir' : 'Aktifkan'; ?>
+                    <button type="submit" class="btn btn-warning btn-sm mb-2" title="<?= ($member['status'] ?? 'active') === 'active' ? 'Blokir anggota' : 'Aktifkan anggota'; ?>" aria-label="Blokir atau aktifkan anggota">
+                      <i class="ti <?= ($member['status'] ?? 'active') === 'active' ? 'ti-lock' : 'ti-lock-open'; ?>"></i>
                     </button>
                   </form>
                   <form action="<?= base_url("admin/members/{$member['uid']}"); ?>" method="post">
                     <?= csrf_field(); ?>
                     <input type="hidden" name="_method" value="DELETE">
-                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?');">
-                      Delete
+                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?');" title="Hapus anggota" aria-label="Hapus anggota">
+                      <i class="ti ti-trash"></i>
                     </button>
                   </form>
                 </div>
