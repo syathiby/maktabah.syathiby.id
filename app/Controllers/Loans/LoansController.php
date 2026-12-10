@@ -24,6 +24,8 @@ class LoansController extends ResourceController
         $this->bookModel = new BookModel;
 
         helper('upload');
+        helper('exemplar');
+        helper('loan');
     }
 
     /**
@@ -93,7 +95,7 @@ class LoansController extends ResourceController
 
         if ($this->request->getGet('update-qr-code') && $loan['return_date'] == null) {
             $qrGenerator = new QRGenerator();
-            $qrCodeLabel = substr($loan['first_name'] . ($loan['last_name'] ? " {$loan['last_name']}" : ''), 0, 12) . '_' . substr($loan['title'], 0, 12);
+            $qrCodeLabel = truncateUtf8($loan['first_name'] . ($loan['last_name'] ? " {$loan['last_name']}" : ''), 12) . '_' . truncateUtf8($loan['title'], 12);
             $qrCode = $qrGenerator->generateQRCode(
                 $loan['uid'],
                 labelText: $qrCodeLabel,
@@ -137,6 +139,7 @@ class LoansController extends ResourceController
                 ->like('first_name', $param, insensitiveSearch: true)
                 ->orLike('last_name', $param, insensitiveSearch: true)
                 ->orLike('email', $param, insensitiveSearch: true)
+                ->orLike('nis_nim', $param, insensitiveSearch: true)
                 ->orWhere('uid', $param)
                 ->findAll();
 
@@ -152,6 +155,92 @@ class LoansController extends ResourceController
         }
 
         return view('loans/search_member');
+    }
+
+    public function scanMember()
+    {
+        $code = trim((string) $this->request->getVar('code'));
+
+        if ($code === '') {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Kode kartu anggota kosong.',
+            ]);
+        }
+
+        $member = $this->memberModel->where('uid', $code)->first();
+
+        if (empty($member) || $member['deleted_at'] !== null) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Anggota tidak ditemukan.',
+            ]);
+        }
+
+        if (($member['status'] ?? 'active') !== 'active') {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Anggota ini diblokir, tidak bisa melakukan peminjaman.',
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'status'   => 'ok',
+            'name'     => trim($member['first_name'] . ' ' . ($member['last_name'] ?? '')),
+            'redirect' => base_url('admin/loans/new/books/search?member-uid=' . $member['uid']),
+        ]);
+    }
+
+    public function scanBook()
+    {
+        $code = trim((string) $this->request->getVar('code'));
+
+        if ($code === '') {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Kode label buku kosong.',
+            ]);
+        }
+
+        $exemplar = findExemplarByCode($code);
+
+        if (empty($exemplar)) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Label buku tidak ditemukan.',
+            ]);
+        }
+
+        $book = $this->bookModel
+            ->select('books.*, book_stock.quantity')
+            ->join('book_stock', 'books.id = book_stock.book_id', 'LEFT')
+            ->where('books.id', $exemplar['book_id'])
+            ->first();
+
+        if (empty($book)) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Data buku tidak ditemukan.',
+            ]);
+        }
+
+        $stock = $this->getRemainingBookStocks($book);
+
+        if ($stock <= 0) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Stok buku ini habis.',
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'status' => 'ok',
+            'code'   => $exemplar['code'],
+            'slug'   => $book['slug'],
+            'title'  => "{$book['title']} ({$book['year']})",
+            'cover'  => ! empty($book['book_cover']) ? $book['book_cover'] : DEFAULT_BOOK_COVER,
+            'stock'  => $stock,
+        ]);
     }
 
     public function searchBook()
@@ -225,11 +314,13 @@ class LoansController extends ResourceController
             }, $loans),
             function ($carry, $item) {
                 return ($carry + $item);
-            }
+            },
+            0
         );
 
         return $book['quantity'] - $loanCount;
     }
+
 
     /**
      * Return a new resource object, with default properties
@@ -245,6 +336,16 @@ class LoansController extends ResourceController
         $member = $this->memberModel
             ->where('uid', $this->request->getVar('member_uid'))
             ->first();
+
+        if (empty($member)) {
+            session()->setFlashdata(['msg' => 'Member not found', 'error' => true]);
+            return redirect()->to('admin/loans/new/members/search');
+        }
+
+        if (($member['status'] ?? 'active') !== 'active') {
+            session()->setFlashdata(['msg' => 'Anggota ini diblokir, tidak bisa melakukan peminjaman', 'error' => true]);
+            return redirect()->to('admin/loans/new/members/search');
+        }
 
         $books = [];
 
@@ -266,10 +367,12 @@ class LoansController extends ResourceController
         }
 
         $data = [
-            'books'      => $books,
-            'member'     => $member,
-            'validation' => $validation ?? \Config\Services::validation(),
-            'oldInput'   => $oldInput,
+            'books'           => $books,
+            'member'          => $member,
+            'memberBorrowed'  => countMemberBorrowedBooks((int) $member['id']),
+            'memberQuota'     => MAX_BOOKS_PER_MEMBER,
+            'validation'      => $validation ?? \Config\Services::validation(),
+            'oldInput'        => $oldInput,
         ];
 
         return view('loans/create', $data);
@@ -290,7 +393,7 @@ class LoansController extends ResourceController
 
         foreach ($bookSlugs as $slug) {
             $validation['quantity-' . $slug] = 'required|numeric|integer|greater_than[0]|less_than_equal_to[10]';
-            $validation['duration-' . $slug] = 'required|numeric|integer|greater_than[0]|less_than_equal_to[30]';
+            $validation['duration-' . $slug] = 'required|numeric|integer|greater_than[0]|less_than_equal_to[' . MAX_LOAN_DURATION . ']';
         }
 
         if (!$this->validate($validation)) {
@@ -306,23 +409,83 @@ class LoansController extends ResourceController
             return redirect()->to('admin/loans/new/members/search');
         }
 
-        $newLoanIds = [];
+        if (($member['status'] ?? 'active') !== 'active') {
+            session()->setFlashdata(['msg' => 'Anggota ini diblokir, tidak bisa melakukan peminjaman', 'error' => true]);
+            return redirect()->to('admin/loans/new/members/search');
+        }
+
+        $requestedTotal = 0;
+        $requestedBooks = [];
 
         foreach ($bookSlugs as $slug) {
             $duration = $this->request->getVar('duration-' . $slug);
-            $quantity = $this->request->getVar('quantity-' . $slug);
+            $quantity = (int) $this->request->getVar('quantity-' . $slug);
 
-            $book = $this->bookModel->where('slug', $slug)->first();
+            $book = $this->bookModel
+                ->join('book_stock', 'books.id = book_stock.book_id', 'LEFT')
+                ->where('slug', $slug)->first();
 
             if (empty($duration) || empty($quantity) || empty($book)) {
                 continue;
             }
 
+            $stock = $this->getRemainingBookStocks($book);
+
+            if ($quantity > $stock) {
+                session()->setFlashdata([
+                    'msg'   => "Stok buku \"{$book['title']}\" tidak cukup. Tersedia {$stock} eksemplar.",
+                    'error' => true,
+                ]);
+                return redirect()->to('admin/loans/new/books/search?member-uid=' . $member['uid']);
+            }
+
+            $requestedTotal += $quantity;
+            $requestedBooks[] = ['book' => $book, 'quantity' => $quantity, 'duration' => (int) $duration];
+        }
+
+        $borrowed = countMemberBorrowedBooks((int) $member['id']);
+        $remaining = getMemberLoanQuota((int) $member['id']);
+
+        if ($requestedTotal > $remaining) {
+            session()->setFlashdata([
+                'msg'   => "Anggota sudah meminjam {$borrowed} buku. Batas maksimal peminjaman adalah " . MAX_BOOKS_PER_MEMBER . ' buku.',
+                'error' => true,
+            ]);
+            return redirect()->to('admin/loans/new/books/search?member-uid=' . $member['uid']);
+        }
+
+        $exemplarPlan = [];
+
+        foreach ($requestedBooks as $requested) {
+            $exemplars = getAvailableExemplars((int) $requested['book']['id'], $requested['quantity']);
+
+            if (count($exemplars) < $requested['quantity']) {
+                session()->setFlashdata([
+                    'msg'   => "Label buku \"{$requested['book']['title']}\" belum lengkap. Tambah stok buku terlebih dahulu.",
+                    'error' => true,
+                ]);
+
+                return redirect()->to('admin/loans/new/books/search?member-uid=' . $member['uid']);
+            }
+
+            $exemplarPlan[] = array_map(fn($exemplar) => (int) $exemplar['id'], $exemplars);
+        }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+
+        $newLoanIds = [];
+
+        foreach ($requestedBooks as $index => $requested) {
+            $book = $requested['book'];
+            $duration = $requested['duration'];
+            $quantity = $requested['quantity'];
+
             $loanUid = sha1($book['slug'] . $member['uid'] . time());
 
             $qrGenerator = new QRGenerator();
 
-            $qrCodeLabel = substr($member['first_name'] . ($member['last_name'] ? " {$member['last_name']}" : ''), 0, 12) . '_' . substr($book['title'], 0, 12);
+            $qrCodeLabel = truncateUtf8($member['first_name'] . ($member['last_name'] ? " {$member['last_name']}" : ''), 12) . '_' . truncateUtf8($book['title'], 12);
 
             $qrCode = $qrGenerator->generateQRCode(
                 data: $loanUid,
@@ -343,7 +506,18 @@ class LoansController extends ResourceController
 
             $this->loanModel->insert($newLoan);
 
-            array_push($newLoanIds, $this->loanModel->getInsertID());
+            $loanId = (int) $this->loanModel->getInsertID();
+
+            attachExemplarsToLoan($loanId, $exemplarPlan[$index]);
+
+            array_push($newLoanIds, $loanId);
+        }
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            session()->setFlashdata(['msg' => 'Peminjaman gagal disimpan', 'error' => true]);
+            return redirect()->to('admin/loans/new/books/search?member-uid=' . $member['uid']);
         }
 
         $newLoans = array_map(function ($id) {

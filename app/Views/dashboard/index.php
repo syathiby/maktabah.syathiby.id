@@ -6,124 +6,200 @@
 
 <?= $this->section('content') ?>
 <div class="row">
-  <!-- BOOKS -->
-  <div class="col-lg-3 col-sm-6">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <h5 class="card-title fw-semibold mb-1">Cek Cepat Buku</h5>
+            <p class="mb-0 text-muted fs-3">
+              Pindai label buku untuk melihat judul, status ketersediaan, lokasi rak, dan siapa peminjamnya.
+            </p>
+          </div>
+          <a href="<?= base_url('admin/quick-scan'); ?>" class="btn btn-primary text-nowrap">
+            <i class="ti ti-camera"></i>
+            Buka Cek Cepat Buku
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- TOTAL JUDUL BUKU -->
+  <div class="col-xl-3 col-sm-6">
     <a href="<?= base_url('admin/books'); ?>">
       <div class="card">
         <div class="card-body">
           <h2>
             <i class="ti ti-book"></i>
           </h2>
-          <h3>
-            <?= count($books); ?> Buku
-          </h3>
+          <h3><?= $totalTitles; ?> Judul Buku</h3>
+          <p class="mb-0 text-muted fs-3"><?= count($racks); ?> rak &middot; <?= count($categories); ?> kategori</p>
         </div>
       </div>
     </a>
   </div>
-  <!-- BOOK STOCK -->
-  <div class="col-lg-3 col-sm-6">
+  <!-- EKSEMPLAR TERSEDIA -->
+  <div class="col-xl-3 col-sm-6">
     <a href="<?= base_url('admin/books'); ?>">
       <div class="card">
         <div class="card-body">
           <h2>
             <i class="ti ti-database"></i>
           </h2>
-          <h3>
-            <?= $totalBookStock; ?> Stok Buku
-          </h3>
+          <h3><?= $availableStock; ?> Eksemplar Tersedia</h3>
+          <p class="mb-0 text-muted fs-3">dari <?= $totalStock; ?> eksemplar, <?= $borrowedStock; ?> dipinjam</p>
         </div>
       </div>
     </a>
   </div>
-  <!-- RACKS -->
-  <div class="col-lg-3 col-6">
-    <a href="<?= base_url('admin/racks'); ?>">
-      <div class="card">
-        <div class="card-body">
-          <h2>
-            <i class="ti ti-columns"></i>
-          </h2>
-          <h3>
-            <?= count($racks); ?> Rak Buku
-          </h3>
-        </div>
-      </div>
-    </a>
-  </div>
-  <!-- CATEGORIES -->
-  <div class="col-lg-3 col-6">
-    <a href="<?= base_url('admin/categories'); ?>">
-      <div class="card">
-        <div class="card-body">
-          <h2>
-            <i class="ti ti-category-2"></i>
-          </h2>
-          <h3>
-            <?= count($categories); ?> Kategori
-          </h3>
-        </div>
-      </div>
-    </a>
-  </div>
-</div>
-
-<div class="row">
-  <!-- MEMBER -->
-  <div class="col-sm-6">
+  <!-- ANGGOTA AKTIF -->
+  <div class="col-xl-3 col-sm-6">
     <a href="<?= base_url('admin/members'); ?>">
       <div class="card">
         <div class="card-body">
           <h2>
             <i class="ti ti-user"></i>
           </h2>
-          <h3>
-            <?= count($members); ?> Anggota
-          </h3>
+          <h3><?= $activeMembers; ?> Anggota Aktif</h3>
+          <p class="mb-0 text-muted fs-3">dari <?= $totalMembers; ?> anggota terdaftar</p>
         </div>
       </div>
     </a>
   </div>
-  <!-- LOANS -->
-  <div class="col-sm-6">
+  <!-- TRANSAKSI HARI INI -->
+  <div class="col-xl-3 col-sm-6">
     <a href="<?= base_url('admin/loans'); ?>">
       <div class="card">
         <div class="card-body">
           <h2>
             <i class="ti ti-arrows-exchange"></i>
           </h2>
-          <h3>
-            <?= count($loans); ?> Transaksi Peminjaman
-          </h3>
+          <h3><?= $transactionsToday; ?> Transaksi Hari Ini</h3>
+          <p class="mb-0 text-muted fs-3"><?= $loansToday; ?> peminjaman &middot; <?= $returnsToday; ?> pengembalian</p>
         </div>
       </div>
     </a>
   </div>
 </div>
 
-<!-- REPORT TODAY -->
 <div class="row">
-  <div class="col-12">
-    <div class="card">
+  <!-- GRAFIK SIRKULASI -->
+  <div class="col-lg-8">
+    <div class="card w-100">
+      <div class="card-body">
+        <div class="d-sm-flex d-block align-items-center justify-content-between mb-9">
+          <div class="mb-3 mb-sm-0">
+            <h5 class="card-title fw-semibold">Grafik Sirkulasi 6 Bulan Terakhir</h5>
+            <p class="mb-0 text-muted fs-3">Perbandingan tren peminjaman dan pengembalian per bulan</p>
+          </div>
+        </div>
+        <div id="chart-circulation"></div>
+      </div>
+    </div>
+  </div>
+  <!-- BUKU TERPOPULER -->
+  <div class="col-lg-4">
+    <div class="card w-100">
+      <div class="card-body">
+        <h5 class="card-title fw-semibold mb-4">Buku Terpopuler</h5>
+        <?php if (empty($topBooks)) : ?>
+          <p class="mb-0 text-muted fs-3">Belum ada data peminjaman.</p>
+        <?php else : ?>
+          <?php foreach ($topBooks as $index => $book) : ?>
+            <div class="d-flex align-items-center mb-3">
+              <span class="badge bg-primary me-3"><?= $index + 1; ?></span>
+              <div class="flex-grow-1">
+                <a href="<?= base_url('admin/books/' . $book['slug']); ?>" class="text-dark fw-semibold d-block"><?= esc($book['title']); ?></a>
+                <span class="text-muted fs-3"><?= esc($book['author']); ?></span>
+              </div>
+              <span class="badge bg-info-lt text-info"><?= $book['loan_count']; ?>x</span>
+            </div>
+          <?php endforeach; ?>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- PERINGATAN JATUH TEMPO -->
+  <div class="col-lg-8">
+    <div class="card w-100">
+      <div class="card-body">
+        <div class="d-sm-flex d-block align-items-center justify-content-between mb-4">
+          <div class="mb-3 mb-sm-0">
+            <h5 class="card-title fw-semibold">Peringatan Jatuh Tempo</h5>
+            <p class="mb-0 text-muted fs-3">
+              <?= $overdueCount; ?> terlambat dari <?= $dueAlertsTotal; ?> peminjaman yang mendekati tenggat
+            </p>
+          </div>
+          <a href="<?= base_url('admin/returns'); ?>" class="btn btn-outline-primary btn-sm">Lihat semua</a>
+        </div>
+        <?php if (empty($dueAlerts)) : ?>
+          <p class="mb-0 text-muted fs-3">Tidak ada peminjaman yang mendekati tenggat waktu.</p>
+        <?php else : ?>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Buku</th>
+                  <th>Anggota</th>
+                  <th>Jatuh Tempo</th>
+                  <th class="text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php foreach ($dueAlerts as $alert) : ?>
+                  <tr>
+                    <td>
+                      <a href="<?= base_url('admin/loans/' . $alert['uid']); ?>" class="text-dark fw-semibold"><?= esc($alert['title']); ?></a>
+                      <span class="d-block text-muted fs-3"><?= $alert['rack'] ? 'Rak ' . $alert['rack'] : ''; ?></span>
+                    </td>
+                    <td><?= esc(trim($alert['first_name'] . ' ' . ($alert['last_name'] ?? ''))); ?></td>
+                    <td><?= \CodeIgniter\I18n\Time::parse($alert['due_date'], locale: 'id')->toLocalizedString('d MMMM Y'); ?></td>
+                    <td class="text-center">
+                      <?php if ($alert['days_left'] < 0) : ?>
+                        <span class="badge bg-danger rounded-3 fw-semibold"><?= $alert['due_label']; ?></span>
+                      <?php elseif ($alert['days_left'] === 0) : ?>
+                        <span class="badge bg-warning rounded-3 fw-semibold"><?= $alert['due_label']; ?></span>
+                      <?php else : ?>
+                        <span class="badge bg-info-lt text-info fw-semibold"><?= $alert['due_label']; ?></span>
+                      <?php endif; ?>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+  <!-- REPORT TODAY -->
+  <div class="col-lg-4">
+    <div class="card w-100">
       <div class="card-header card-header-primary">
         <h3 class="card-title"><b>Laporan Hari Ini</b></h3>
         <?= $dateNow->toLocalizedString('d MMMM Y'); ?>
       </div>
       <div class="card-body">
         <div class="row text-center">
-          <div class="col-6 col-md-3">
+          <div class="col-6">
             <h4 class="text-success"><b>Anggota Baru</b></h4>
             <h3><?= count($newMembersToday) ?></h3>
           </div>
-          <div class="col-6 col-md-3">
+          <div class="col-6">
             <h4 class="text-info"><b>Peminjaman</b></h4>
             <h3><?= count($newLoansToday) ?></h3>
           </div>
-          <div class="col-6 col-md-3">
+          <div class="col-6">
             <h4 class="text-info"><b>Pengembalian</b></h4>
             <h3><?= count($newBookReturnsToday) ?></h3>
           </div>
-          <div class="col-6 col-md-3">
+          <div class="col-6">
             <h4 class="text-danger"><b>Jatuh Tempo</b></h4>
             <h3><?= count($returnDueToday) ?></h3>
           </div>
@@ -234,6 +310,105 @@
 <script src="<?= base_url("assets/libs/apexcharts/apexcharts.min.js") ?>"></script>
 <script>
   $(function() {
+    // =====================================
+    // Grafik Sirkulasi bulanan
+    // =====================================
+    const circulationLabels = [
+      <?php foreach ($circulationLabels as $value) : ?>
+        <?= "'" . addslashes($value) . "', "; ?>
+      <?php endforeach; ?>
+    ];
+
+    const circulationLoans = [
+      <?php foreach ($circulationLoans as $value) : ?>
+        <?= "'{$value}', "; ?>
+      <?php endforeach; ?>
+    ].map((value) => parseInt(value));
+
+    const circulationReturns = [
+      <?php foreach ($circulationReturns as $value) : ?>
+        <?= "'{$value}', "; ?>
+      <?php endforeach; ?>
+    ].map((value) => parseInt(value));
+
+    const circulation = {
+      series: [{
+          name: "Peminjaman",
+          type: 'bar',
+          data: circulationLoans
+        },
+        {
+          name: "Pengembalian",
+          type: 'bar',
+          data: circulationReturns
+        },
+      ],
+      chart: {
+        type: "bar",
+        height: 320,
+        foreColor: "#adb0bb",
+        fontFamily: 'inherit',
+        toolbar: {
+          show: false
+        },
+      },
+      plotOptions: {
+        bar: {
+          columnWidth: '45%',
+          borderRadius: 4
+        }
+      },
+      colors: ["#3849b9", "#40dfb0"],
+      dataLabels: {
+        enabled: false
+      },
+      legend: {
+        show: true,
+        position: 'top'
+      },
+      grid: {
+        borderColor: "rgba(0,0,0,0.1)",
+        strokeDashArray: 3,
+        xaxis: {
+          lines: {
+            show: false,
+          },
+        },
+      },
+      xaxis: {
+        type: "category",
+        categories: circulationLabels,
+        labels: {
+          style: {
+            cssClass: "fill-color"
+          },
+        },
+      },
+      yaxis: {
+        min: 0,
+        tickAmount: 5,
+        labels: {
+          style: {
+            cssClass: "fill-color",
+          },
+        },
+      },
+      tooltip: {
+        theme: "light"
+      },
+      responsive: [{
+        breakpoint: 600,
+        options: {
+          plotOptions: {
+            bar: {
+              columnWidth: '100%',
+            }
+          },
+        }
+      }]
+    };
+    new ApexCharts(document.querySelector("#chart-circulation"), circulation).render();
+
     // =====================================
     // Overview
     // =====================================

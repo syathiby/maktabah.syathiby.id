@@ -49,6 +49,10 @@ class AuthGroups extends ShieldAuthGroups
             'title'       => 'Admin',
             'description' => 'Day to day administrators of the site.',
         ],
+        'pustakawan' => [
+            'title'       => 'Pustakawan / Petugas',
+            'description' => 'Petugas perpustakaan untuk transaksi harian dan master data.',
+        ],
         // 'developer' => [
         //     'title'       => 'Developer',
         //     'description' => 'Site programmers.',
@@ -101,6 +105,9 @@ class AuthGroups extends ShieldAuthGroups
             'users.edit',
             'users.delete',
             'beta.access',
+        ],
+        'pustakawan' => [
+            'admin.access',
         ],
         // 'developer' => [
         //     'admin.access',

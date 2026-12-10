@@ -34,6 +34,7 @@
             <th scope="col">Email</th>
             <th scope="col">Tanggal dibuat</th>
             <th scope="col" class="text-center">Group</th>
+            <th scope="col" class="text-center">Status</th>
             <th scope="col" class="text-center">Aksi</th>
           </tr>
         </thead>
@@ -58,19 +59,36 @@
               </td>
               <td class="text-center">
                 <?php if ($userGroup === 'superadmin') : ?>
-                  <span class="badge bg-success rounded-3 fw-semibold text-black"><?= $userGroup; ?></span>
+                  <span class="badge bg-success rounded-3 fw-semibold text-black">Super Admin</span>
                 <?php elseif ($userGroup === 'admin') : ?>
-                  <span class="badge bg-primary rounded-3 fw-semibold"><?= $userGroup; ?></span>
+                  <span class="badge bg-primary rounded-3 fw-semibold">Admin</span>
+                <?php elseif ($userGroup === 'pustakawan') : ?>
+                  <span class="badge bg-info-lt text-info rounded-3 fw-semibold">Pustakawan</span>
                 <?php else : ?>
                   <span class="badge bg-black rounded-3 fw-semibold"><?= $userGroup; ?></span>
                 <?php endif; ?>
               </td>
+              <td class="text-center">
+                <?php if (($userAttributes['status'] ?? null) === 'banned') : ?>
+                  <span class="badge bg-danger rounded-3 fw-semibold">Nonaktif</span>
+                <?php else : ?>
+                  <span class="badge bg-success rounded-3 fw-semibold text-black">Aktif</span>
+                <?php endif; ?>
+              </td>
               <td>
-                <div class="d-flex justify-content-center gap-2">
+                <div class="d-flex flex-wrap justify-content-center gap-2">
                   <a href="<?= base_url("admin/users/{$userAttributes['id']}/edit"); ?>" class="btn btn-primary mb-2">
                     <i class="ti ti-edit"></i>
                     Edit
                   </a>
+                  <?php if ((int) auth()->id() !== (int) $userAttributes['id']) : ?>
+                    <form action="<?= base_url("admin/users/status/{$userAttributes['id']}"); ?>" method="post">
+                      <?= csrf_field(); ?>
+                      <button type="submit" class="btn btn-warning mb-2">
+                        <?= ($userAttributes['status'] ?? null) === 'banned' ? 'Aktifkan' : 'Nonaktifkan'; ?>
+                      </button>
+                    </form>
+                  <?php endif; ?>
                   <form action="<?= base_url("admin/users/{$userAttributes['id']}"); ?>" method="post">
                     <?= csrf_field(); ?>
                     <input type="hidden" name="_method" value="DELETE">

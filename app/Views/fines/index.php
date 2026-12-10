@@ -25,7 +25,7 @@ if (session()->getFlashdata('msg')) : ?>
         <h5 class="card-title fw-semibold mb-4">Data Denda</h5>
       </div>
       <div class="col-12 col-lg-7">
-        <div class="d-flex gap-2 justify-content-md-end">
+        <div class="d-flex flex-wrap gap-2 justify-content-md-end">
           <div>
             <?php if (auth()->user()->inGroup('superadmin')) : ?>
               <a href=" <?= base_url('admin/fines/settings'); ?>" class="btn btn-outline-danger text-nowrap">
@@ -127,6 +127,9 @@ if (session()->getFlashdata('msg')) : ?>
                     Bayar
                   </a>
                 <?php endif; ?>
+                <a href="<?= base_url("admin/fines/receipt/{$fine['uid']}"); ?>" class="d-block btn btn-outline-primary w-100 mb-2">
+                  Bukti bayar
+                </a>
                 <a href="<?= base_url("admin/returns/{$fine['uid']}"); ?>" class="d-block btn btn-primary w-100 mb-2">
                   Detail
                 </a>

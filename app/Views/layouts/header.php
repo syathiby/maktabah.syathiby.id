@@ -18,6 +18,12 @@
     <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
       <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end gap-2" id="headerCollapse">
         <li class="nav-item" id="navBtn">
+          <a href="<?= base_url('admin/quick-scan'); ?>" class="btn btn-outline-primary text-nowrap">
+            <i class="ti ti-camera"></i>
+            Cek Cepat Buku
+          </a>
+        </li>
+        <li class="nav-item" id="navBtn">
           <a href=" <?= base_url('admin/loans/new/members/search'); ?>" target="_blank" class="btn btn-primary text-nowrap">
             Ajukan peminjaman
           </a>
@@ -55,9 +61,11 @@
                 $userGroup = auth()->user()->getGroups()[0];
                 ?>
                 <?php if ($userGroup === 'superadmin') : ?>
-                  <span class="badge bg-success rounded-3 fw-semibold text-black"><?= $userGroup; ?></span>
+                  <span class="badge bg-success rounded-3 fw-semibold text-black">Super Admin</span>
                 <?php elseif ($userGroup === 'admin') : ?>
-                  <span class="badge bg-primary rounded-3 fw-semibold"><?= $userGroup; ?></span>
+                  <span class="badge bg-primary rounded-3 fw-semibold">Admin</span>
+                <?php elseif ($userGroup === 'pustakawan') : ?>
+                  <span class="badge bg-info-lt text-info rounded-3 fw-semibold">Pustakawan</span>
                 <?php else : ?>
                   <span class="badge bg-black rounded-3 fw-semibold"><?= $userGroup; ?></span>
                 <?php endif; ?>

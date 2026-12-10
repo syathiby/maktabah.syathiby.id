@@ -21,6 +21,25 @@
           </div>
         </div>
         <button class="btn btn-primary" onclick="getBookData(document.querySelector('#search').value)">Cari</button>
+
+        <hr class="my-4">
+
+        <h5 class="card-title fw-semibold mb-2">Scan label buku</h5>
+        <p class="text-muted fs-3">
+          Pindai label buku, judulnya otomatis masuk ke daftar buku yang dipilih.
+        </p>
+        <div class="mb-3">
+          <label for="labelCode" class="form-label">Kode label buku</label>
+          <input type="text" class="form-control" id="labelCode" name="labelCode" placeholder="MBK-000001" autocomplete="off">
+        </div>
+        <button class="btn btn-outline-primary mb-3" onclick="scanBookCode(document.querySelector('#labelCode').value)">
+          Tambahkan dari label
+        </button>
+        <div id="scanAlert"></div>
+        <div id="reader" class="border border-2 border-primary my-3" style="max-width: 400px; min-height: 320px; border-radius: 10px; overflow: hidden;"></div>
+        <button class="btn btn-primary mb-3" style="display: none;" id="resumeBtn" onclick="html5QrcodeScanner.resume(); this.style.display = 'none';">
+          Scan ulang
+        </button>
       </div>
       <div class="col-1 mb-3"></div>
       <div class="col-12 col-lg-5 d-flex flex-wrap">
@@ -35,7 +54,7 @@
             'Email'         => $member['email'],
             'Nomor telepon' => $member['phone'],
             'Alamat'        => $member['address'],
-            'Tanggal lahir' => Time::parse($member['date_of_birth'], locale: 'id')->toLocalizedString('d MMMM Y'),
+            'Tanggal lahir' => empty($member['date_of_birth']) ? '-' : Time::parse($member['date_of_birth'], locale: 'id')->toLocalizedString('d MMMM Y'),
             'Jenis kelamin' => $member['gender'] == 'Male' ? 'Laki-laki' : 'Perempuan',
           ];
           ?>
@@ -93,7 +112,49 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<script src="<?= base_url("assets/libs/html5-qrcode/html5-qrcode.min.js") ?>"></script>
 <script>
+  function escapeHtml(value) {
+    return $('<div>').text(value == null ? '' : value).html();
+  }
+
+  function showScanAlert(message, isError) {
+    document.querySelector('#scanAlert').innerHTML = '<div class="alert ' + (isError ? 'alert-danger' : 'alert-success') + ' py-2">' + escapeHtml(message) + '</div>';
+  }
+
+  function scanBookCode(code) {
+    if (!code) {
+      showScanAlert('Kode label masih kosong.', true);
+      return;
+    }
+
+    jQuery.ajax({
+      url: "<?= base_url('admin/loans/new/books/scan'); ?>",
+      type: 'get',
+      data: {
+        'code': code
+      },
+      success: function(response) {
+        if (response.status === 'ok') {
+          selectBook({
+            slug: response.slug,
+            title: response.title,
+            cover: response.cover,
+            stock: response.stock
+          });
+          showScanAlert('Buku "' + response.title + '" ditambahkan ke daftar.', false);
+          document.querySelector('#labelCode').value = '';
+          return;
+        }
+
+        showScanAlert(response.message, true);
+      },
+      error: function(xhr, status, thrown) {
+        showScanAlert('Gagal membaca label buku.', true);
+      }
+    });
+  }
+
   function getBookData(param) {
     jQuery.ajax({
       url: "<?= base_url('admin/loans/new/books/search'); ?>",
@@ -147,6 +208,7 @@
   }
 
   function addBook(book) {
+    const safeTitle = $('<div>').text(book.title).html();
     const bookCard = `<li id="${book.slug}">
           <div class="card border border-2 border-primary overflow-hidden position-relative" style="height: 160px; max-width: 355px;">
             <div class="card-body">
@@ -154,7 +216,7 @@
               </div>
               <div class="d-flex align-items-start" style="margin-left: 100px;">
                 <div>
-                  <p style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; width: 150px;"><b>${book.title}</b></p>
+                  <p style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; width: 150px;"><b>${safeTitle}</b></p>
                   <b>Sisa stock: ${book.stock}</b>
                 </div>
                 <div class="ps-2">
@@ -190,5 +252,48 @@
       }
     }
   }
+
+  const html5QrcodeScanner = new Html5QrcodeScanner(
+    "reader", {
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.QR_CODE,
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.EAN_13
+      ]
+    }, {
+      fps: 30,
+      qrbox: {
+        width: 250,
+        height: 250
+      }
+    },
+    false
+  );
+
+  function onScanSuccess(decodedText, decodedResult) {
+    html5QrcodeScanner.pause(true);
+    document.querySelector('#resumeBtn').style.display = 'block';
+    scanBookCode(decodedText);
+  }
+
+  function onScanFailure(error) {
+  }
+
+  html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+
+  setTimeout(() => {
+    const scannerButtons = [
+      document.querySelector('#html5-qrcode-button-camera-start'),
+      document.querySelector('#html5-qrcode-button-camera-stop'),
+      document.querySelector('#html5-qrcode-button-file-selection'),
+    ];
+
+    scannerButtons.forEach((button) => {
+      if (button) {
+        button.classList.add('btn', 'btn-primary', 'mb-2');
+      }
+    });
+  }, 3000);
 </script>
 <?= $this->endSection() ?>

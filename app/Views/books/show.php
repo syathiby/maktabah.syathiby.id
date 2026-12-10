@@ -38,6 +38,12 @@ $coverImageFilePath = BOOK_COVER_URI . $book['book_cover'];
       </div>
       <div class="d-flex gap-2 justify-content-end">
         <div>
+          <a href="<?= base_url("admin/book-labels/{$book['slug']}"); ?>" class="btn btn-outline-primary w-100">
+            <i class="ti ti-printer"></i>
+            Cetak label
+          </a>
+        </div>
+        <div>
           <a href="<?= base_url("admin/books/{$book['slug']}/edit"); ?>" class="btn btn-primary w-100">
             <i class="ti ti-edit"></i>
             Edit
@@ -69,6 +75,14 @@ $coverImageFilePath = BOOK_COVER_URI . $book['book_cover'];
           <h5>Penerbit: <?= $book['publisher']; ?></h5>
           <h5>Kategori: <?= $book['category']; ?></h5>
           <h5>Rak: <?= $book['rack']; ?>, Lantai <?= $book['floor']; ?></h5>
+          <?php if (! empty($book['ebook_file'])) : ?>
+            <h5>
+              E-book:
+              <a href="<?= base_url(EBOOK_URI . $book['ebook_file']); ?>" target="_blank" class="text-primary">
+                <?= $book['ebook_original_name'] ?? $book['ebook_file']; ?>
+              </a>
+            </h5>
+          <?php endif; ?>
         </div>
       </div>
     </div>

@@ -117,8 +117,64 @@ class UsersController extends ResourceController
             return view('users/create', $data);
         }
 
+        $this->applyGroup($user, (string) $this->request->getVar('group'));
+
         session()->setFlashdata(['msg' => 'Update user successful']);
         return redirect()->to('admin/users');
+    }
+
+    public function toggleStatus($id = null)
+    {
+        $user = $this->userModel->find($id);
+
+        if (empty($user)) {
+            session()->setFlashdata(['msg' => 'User not found', 'error' => true]);
+            return redirect()->to('admin/users');
+        }
+
+        if ((int) auth()->id() === (int) $id) {
+            session()->setFlashdata(['msg' => 'Akun yang sedang dipakai tidak bisa dinonaktifkan', 'error' => true]);
+            return redirect()->to('admin/users');
+        }
+
+        try {
+            if ($user->isBanned()) {
+                $user->unBan();
+                $user->active = true;
+                $message = 'Akun diaktifkan kembali';
+            } else {
+                $user->ban('Akun dinonaktifkan oleh administrator. Silakan hubungi pustakawan.');
+                $user->active = false;
+                $message = 'Akun dinonaktifkan';
+            }
+
+            if (! $this->userModel->save($user)) {
+                $message = 'Gagal mengubah status akun';
+            }
+        } catch (\Throwable $e) {
+            $message = 'Gagal mengubah status akun';
+        }
+
+        session()->setFlashdata(['msg' => $message]);
+
+        return redirect()->to('admin/users');
+    }
+
+    protected function applyGroup(User $user, string $requestedGroup): void
+    {
+        if (! in_array($requestedGroup, ['superadmin', 'admin', 'pustakawan'], true)) {
+            return;
+        }
+
+        $currentGroups = $user->getGroups() ?? [];
+
+        foreach ($currentGroups as $currentGroup) {
+            if ($currentGroup !== $requestedGroup) {
+                $user->removeGroup($currentGroup);
+            }
+        }
+
+        $user->addGroup($requestedGroup);
     }
 
     /**

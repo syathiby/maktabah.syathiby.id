@@ -2,7 +2,9 @@
 
 namespace App\Controllers\Books;
 
+use App\Libraries\QRGenerator;
 use App\Models\BookModel;
+use App\Models\BookExemplarModel;
 use App\Models\BookStockModel;
 use App\Models\CategoryModel;
 use App\Models\LoanModel;
@@ -16,6 +18,7 @@ class BooksController extends ResourceController
     protected CategoryModel $categoryModel;
     protected RackModel $rackModel;
     protected BookStockModel $bookStockModel;
+    protected BookExemplarModel $bookExemplarModel;
     protected LoanModel $loanModel;
 
     public function __construct()
@@ -24,9 +27,11 @@ class BooksController extends ResourceController
         $this->categoryModel = new CategoryModel;
         $this->rackModel = new RackModel;
         $this->bookStockModel = new BookStockModel;
+        $this->bookExemplarModel = new BookExemplarModel;
         $this->loanModel = new LoanModel;
 
         helper('upload');
+        helper('exemplar');
     }
 
     /**
@@ -103,7 +108,8 @@ class BooksController extends ResourceController
             }, $loans),
             function ($carry, $item) {
                 return ($carry + $item);
-            }
+            },
+            0
         );
 
         $bookStock = $book['quantity'] - $loanCount;
@@ -145,6 +151,7 @@ class BooksController extends ResourceController
     {
         if (!$this->validate([
             'cover'     => 'is_image[cover]|mime_in[cover,image/jpg,image/jpeg,image/gif,image/png,image/webp]|max_size[cover,5120]',
+            'ebook'     => 'permit_empty|mime_in[ebook,application/pdf]|max_size[ebook,20480]',
             'title'     => 'required|string|max_length[127]',
             'author'    => 'required|alpha_numeric_punct|max_length[64]',
             'publisher' => 'required|string|max_length[64]',
@@ -173,7 +180,31 @@ class BooksController extends ResourceController
             $coverImageFileName = uploadBookCover($coverImage);
         }
 
-        $slug = url_title($this->request->getVar('title') . ' ' . rand(0, 1000), '-', true);
+        $ebookFile = $this->request->getFile('ebook');
+        $ebookFileName = null;
+        $ebookOriginalName = null;
+
+        if ($ebookFile !== null && $ebookFile->getError() != 4) {
+            $ebookFileName = uploadBookEbook($ebookFile);
+            $ebookOriginalName = $ebookFile->getClientName();
+
+            if ($ebookFileName === null) {
+                $categories = $this->categoryModel->findAll();
+                $racks = $this->rackModel->findAll();
+
+                $data = [
+                    'categories' => $categories,
+                    'racks'      => $racks,
+                    'validation' => \Config\Services::validation(),
+                    'oldInput'   => $this->request->getVar(),
+                ];
+
+                session()->setFlashdata(['msg' => 'Gagal menyimpan file e-book', 'error' => true]);
+                return view('books/create', $data);
+            }
+        }
+
+        $slug = url_title(toValidUtf8($this->request->getVar('title') . ' ' . rand(0, 1000)), '-', true);
 
         if (!$this->bookModel->save([
             'slug' => $slug,
@@ -185,6 +216,8 @@ class BooksController extends ResourceController
             'rack_id' => $this->request->getVar('rack'),
             'category_id' => $this->request->getVar('category'),
             'book_cover' => $coverImageFileName ?? null,
+            'ebook_file' => $ebookFileName,
+            'ebook_original_name' => $ebookOriginalName,
         ]) || !$this->bookStockModel->save([
             'book_id' => $this->bookModel->getInsertID(),
             'quantity' => $this->request->getVar('stock')
@@ -202,6 +235,8 @@ class BooksController extends ResourceController
             session()->setFlashdata(['msg' => 'Insert failed']);
             return view('books/create', $data);
         }
+
+        syncBookExemplars((int) $this->bookModel->getInsertID(), (int) $this->request->getVar('stock'));
 
         session()->setFlashdata(['msg' => 'Insert new book successful']);
         return redirect()->to('admin/books');
@@ -251,6 +286,7 @@ class BooksController extends ResourceController
 
         if (!$this->validate([
             'cover'     => 'is_image[cover]|mime_in[cover,image/jpg,image/jpeg,image/gif,image/png,image/webp]|max_size[cover,5120]',
+            'ebook'     => 'permit_empty|mime_in[ebook,application/pdf]|max_size[ebook,20480]',
             'title'     => 'required|string|max_length[127]',
             'author'    => 'required|alpha_numeric_punct|max_length[64]',
             'publisher' => 'required|string|max_length[64]',
@@ -287,8 +323,23 @@ class BooksController extends ResourceController
             );
         }
 
+        $ebookFile = $this->request->getFile('ebook');
+        $ebookFileName = $book['ebook_file'];
+        $ebookOriginalName = $book['ebook_original_name'];
+
+        if ($ebookFile !== null && $ebookFile->getError() != 4) {
+            $uploadedEbook = uploadBookEbook($ebookFile);
+
+            if ($uploadedEbook === null) {
+                session()->setFlashdata(['msg' => 'Gagal menyimpan file e-book', 'error' => true]);
+            } else {
+                $ebookFileName = $uploadedEbook;
+                $ebookOriginalName = $ebookFile->getClientName();
+            }
+        }
+
         $slug = $this->request->getVar('title') != $book['title']
-            ? url_title($this->request->getVar('title') . ' ' . rand(0, 1000), '-', true)
+            ? url_title(toValidUtf8($this->request->getVar('title') . ' ' . rand(0, 1000)), '-', true)
             : $book['slug'];
 
         if (!$this->bookModel->save([
@@ -302,6 +353,8 @@ class BooksController extends ResourceController
             'rack_id' => $this->request->getVar('rack'),
             'category_id' => $this->request->getVar('category'),
             'book_cover' => $coverImageFileName ?? null,
+            'ebook_file' => $ebookFileName,
+            'ebook_original_name' => $ebookOriginalName,
         ]) || !$this->bookStockModel->save([
             'id' => $bookStock['id'],
             'book_id' => $book['id'],
@@ -321,6 +374,12 @@ class BooksController extends ResourceController
             session()->setFlashdata(['msg' => 'Update failed']);
             return view('books/edit', $data);
         }
+
+        if ($ebookFileName !== $book['ebook_file']) {
+            deleteBookEbook($book['ebook_file']);
+        }
+
+        syncBookExemplars((int) $book['id'], (int) $this->request->getVar('stock'));
 
         session()->setFlashdata(['msg' => 'Update book successful']);
         return redirect()->to('admin/books');
@@ -349,7 +408,52 @@ class BooksController extends ResourceController
         // delete former image file
         deleteBookCover($book['book_cover']);
 
+        deleteBookEbook($book['ebook_file']);
+
+        foreach ($this->bookExemplarModel->where('book_id', $book['id'])->findAll() as $exemplar) {
+            $this->bookExemplarModel->delete($exemplar['id']);
+        }
+
         session()->setFlashdata(['msg' => 'Book deleted successfully']);
         return redirect()->to('admin/books');
+    }
+
+    public function labels($slug = null)
+    {
+        $book = $this->bookModel
+            ->select('books.*, book_stock.quantity')
+            ->join('book_stock', 'books.id = book_stock.book_id', 'LEFT')
+            ->where('books.slug', $slug)->first();
+
+        if (empty($book)) {
+            throw new PageNotFoundException('Book with slug \'' . $slug . '\' not found');
+        }
+
+        $exemplars = $this->bookExemplarModel->where('book_id', $book['id'])->findAll();
+
+        if (empty($exemplars)) {
+            session()->setFlashdata(['msg' => 'Buku ini belum memiliki eksemplar. Tambahkan stok terlebih dahulu.', 'error' => true]);
+            return redirect()->to('admin/books');
+        }
+
+        return view('books/labels', [
+            'book'      => $book,
+            'exemplars' => $exemplars,
+        ]);
+    }
+
+    public function labelQr($code = null)
+    {
+        $exemplar = findExemplarByCode((string) $code);
+
+        if (empty($exemplar)) {
+            throw new PageNotFoundException('Label not found');
+        }
+
+        $qrGenerator = new QRGenerator();
+
+        $png = $qrGenerator->generateQRCodeString($exemplar['code'], $exemplar['code']);
+
+        return $this->response->setHeader('Content-Type', 'image/png')->setBody($png);
     }
 }

@@ -40,27 +40,40 @@ $routes->group('admin', ['filter' => 'session'], static function (RouteCollectio
     $routes->get('/', 'Dashboard\DashboardController');
     $routes->get('dashboard', 'Dashboard\DashboardController::dashboard');
 
+    $routes->get('members/card/(:any)', 'Members\MembersController::card/$1');
+    $routes->post('members/status/(:any)', 'Members\MembersController::updateStatus/$1');
     $routes->resource('members', ['controller' => 'Members\MembersController']);
     $routes->resource('books', ['controller' => 'Books\BooksController']);
     $routes->resource('categories', ['controller' => 'Books\CategoriesController']);
     $routes->resource('racks', ['controller' => 'Books\RacksController']);
 
+    $routes->get('book-labels/qr/(:any)', 'Books\BooksController::labelQr/$1');
+    $routes->get('book-labels/(:any)', 'Books\BooksController::labels/$1');
+
+    $routes->get('quick-scan', 'Books\QuickScanController::index');
+    $routes->get('quick-scan/lookup', 'Books\QuickScanController::lookup');
+
     $routes->get('loans/new/members/search', 'Loans\LoansController::searchMember');
+    $routes->get('loans/new/members/scan', 'Loans\LoansController::scanMember');
     $routes->get('loans/new/books/search', 'Loans\LoansController::searchBook');
+    $routes->get('loans/new/books/scan', 'Loans\LoansController::scanBook');
     $routes->post('loans/new', 'Loans\LoansController::new');
     $routes->resource('loans', ['controller' => 'Loans\LoansController']);
 
     $routes->get('returns/new/search', 'Loans\ReturnsController::searchLoan');
+    $routes->get('returns/new/scan', 'Loans\ReturnsController::scanLoan');
     $routes->resource('returns', ['controller' => 'Loans\ReturnsController']);
 
     $routes->get('fines/returns/search', 'Loans\FinesController::searchReturn');
     $routes->get('fines/pay/(:any)', 'Loans\FinesController::pay/$1');
+    $routes->get('fines/receipt/(:any)', 'Loans\FinesController::receipt/$1');
     $routes->resource('fines/settings', ['controller' => 'Loans\FineSettingsController', 'filter' => 'group:superadmin']);
     $routes->resource('fines', ['controller' => 'Loans\FinesController']);
 
     $routes->group('users', ['filter' => 'group:superadmin'], static function (RouteCollection $routes) {
         $routes->get('new', 'Users\RegisterController::index');
         $routes->post('', 'Users\RegisterController::registerAction');
+        $routes->post('status/(:num)', 'Users\UsersController::toggleStatus/$1');
     });
     $routes->resource('users', ['controller' => 'Users\UsersController', 'filter' => 'group:superadmin']);
 });

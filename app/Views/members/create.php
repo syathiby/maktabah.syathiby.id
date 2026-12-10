@@ -92,6 +92,32 @@
           </div>
         </div>
       </div>
+      <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+          <label for="nis_nim" class="form-label">NIS/NIM</label>
+          <input type="text" class="form-control <?php if ($validation->hasError('nis_nim')) : ?>is-invalid<?php endif ?>" id="nis_nim" name="nis_nim" value="<?= esc($oldInput['nis_nim'] ?? ''); ?>" placeholder="2401">
+          <div class="invalid-feedback">
+            <?= $validation->getError('nis_nim'); ?>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+          <label for="class_prodi" class="form-label">Kelas / Prodi</label>
+          <input type="text" class="form-control <?php if ($validation->hasError('class_prodi')) : ?>is-invalid<?php endif ?>" id="class_prodi" name="class_prodi" value="<?= esc($oldInput['class_prodi'] ?? ''); ?>" placeholder="X-A">
+          <div class="invalid-feedback">
+            <?= $validation->getError('class_prodi'); ?>
+          </div>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="status" class="form-label">Status anggota</label>
+        <select class="form-select <?php if ($validation->hasError('status')) : ?>is-invalid<?php endif ?>" id="status" name="status">
+          <option value="active" <?= ($oldInput['status'] ?? 'active') === 'active' ? 'selected' : ''; ?>>Aktif</option>
+          <option value="blocked" <?= ($oldInput['status'] ?? 'active') === 'blocked' ? 'selected' : ''; ?>>Diblokir</option>
+        </select>
+        <div class="invalid-feedback">
+          <?= $validation->getError('status'); ?>
+        </div>
+      </div>
       <button type="submit" class="btn btn-primary mt-2">Simpan</button>
     </form>
   </div>

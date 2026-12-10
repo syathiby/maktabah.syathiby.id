@@ -148,6 +148,30 @@ class FinesController extends ResourceController
         ]);
     }
 
+    public function receipt($uid = null)
+    {
+        $returns = $this->loanModel
+            ->select('members.*, books.*, fines.*, fines.id as fine_id, fines.deleted_at as fine_deleted, racks.name as rack, loans.*')
+            ->join('members', 'loans.member_id = members.id', 'LEFT')
+            ->join('books', 'loans.book_id = books.id', 'LEFT')
+            ->join('racks', 'books.rack_id = racks.id', 'LEFT')
+            ->join('fines', 'fines.loan_id = loans.id', 'INNER')
+            ->where('loans.uid', $uid)
+            ->findAll();
+
+        $return = array_filter($returns, function ($r) {
+            return $r['deleted_at'] == null && $r['fine_id'] != null && $r['return_date'] != null && $r['fine_deleted'] == null;
+        });
+
+        if (empty($return)) {
+            throw new PageNotFoundException('Return not found');
+        }
+
+        return view('fines/receipt', [
+            'return' => $return[array_key_first($return)],
+        ]);
+    }
+
     /**
      * Return a new resource object, with default properties
      *

@@ -22,6 +22,14 @@
           <input type="text" class="form-control" id="member_name" name="member_name" value="<?= "{$member['first_name']} {$member['last_name']}"; ?>" disabled>
         </div>
         <div class="col-12 col-md-6 mb-3">
+          <label for="member_nis" class="form-label">NIS/NIM</label>
+          <input type="text" class="form-control" id="member_nis" name="member_nis" value="<?= $member['nis_nim'] ?? '-'; ?>" disabled>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+          <label for="member_class" class="form-label">Kelas/Prodi</label>
+          <input type="text" class="form-control" id="member_class" name="member_class" value="<?= $member['class_prodi'] ?? '-'; ?>" disabled>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
           <label for="member_email" class="form-label">Email</label>
           <input type="text" class="form-control" id="member_email" name="member_email" value="<?= $member['email']; ?>" disabled>
         </div>
@@ -34,6 +42,10 @@
           <input type="text" class="form-control" id="member_address" name="member_address" value="<?= $member['address']; ?>" disabled>
         </div>
       </div>
+      <p class="mb-0 text-muted fs-3">
+        Buku sedang dipinjam: <?= $memberBorrowed ?? 0; ?> dari <?= $memberQuota ?? MAX_BOOKS_PER_MEMBER; ?>,
+        sisa <?= max(($memberQuota ?? MAX_BOOKS_PER_MEMBER) - ($memberBorrowed ?? 0), 0); ?> buku
+      </p>
     </div>
   </div>
   <!-- Loan -->
@@ -46,7 +58,7 @@
           <div class="col-12">
             <div class="card border border-2 border-primary overflow-hidden position-relative">
               <div class="card-body">
-                <div class="position-absolute top-50 start-0 translate-middle-y border border-black me-4" style="background-image: url(<?= base_url(BOOK_COVER_URI) . $book['book_cover']; ?>); height: 160px; width: 120px; background-position: center; background-size: cover;">
+                <div class="position-absolute top-50 start-0 translate-middle-y border border-black me-4" style="background-image: url(<?= base_url(BOOK_COVER_URI) . (! empty($book['book_cover']) ? $book['book_cover'] : DEFAULT_BOOK_COVER); ?>); height: 160px; width: 120px; background-position: center; background-size: cover;">
                 </div>
                 <div class="row">
                   <div class="col-5">
@@ -67,29 +79,21 @@
                     <div id="bookStock" class="form-text">Stok: <?= $book['stock']; ?></div>
                   </div>
                   <div class="col-5">
-                    <label class="form-label">Lama meminjam</label>
+                    <label for="duration-<?= $book['slug']; ?>" class="form-label">Lama meminjam</label>
                     <div class="my-2 <?php if ($validation->hasError("duration-{$book['slug']}")) : ?>is-invalid<?php endif ?>">
-                      <div class="form-check form-check-inline">
-                        <input type="radio" class="form-check-input" id="7days-<?= $book['slug']; ?>" name="duration-<?= $book['slug']; ?>" value="7" <?= ($oldInput['duration-' . $book['slug']] ?? '') == '7' ? 'checked' : ''; ?> required>
-                        <label class="form-check-label" for="7days-<?= $book['slug']; ?>">
-                          7 hari
-                        </label>
-                      </div>
-                      <div class="form-check form-check-inline">
-                        <input type="radio" class="form-check-input" id="14days-<?= $book['slug']; ?>" name="duration-<?= $book['slug']; ?>" value="14" <?= ($oldInput['duration-' . $book['slug']] ?? '') == '14' ? 'checked' : ''; ?> required>
-                        <label class="form-check-label" for="14days-<?= $book['slug']; ?>">
-                          14 hari
-                        </label>
-                      </div>
-                      <div class="form-check form-check-inline">
-                        <input type="radio" class="form-check-input" id="30days-<?= $book['slug']; ?>" name="duration-<?= $book['slug']; ?>" value="30" <?= ($oldInput['duration-' . $book['slug']] ?? '') == '30' ? 'checked' : ''; ?> required>
-                        <label class="form-check-label" for="30days-<?= $book['slug']; ?>">
-                          30 hari
-                        </label>
+                      <div class="input-group">
+                        <input type="number" class="form-control <?php if ($validation->hasError("duration-{$book['slug']}")) : ?>is-invalid<?php endif ?>" id="duration-<?= $book['slug']; ?>" name="duration-<?= $book['slug']; ?>" value="<?= $oldInput['duration-' . $book['slug']] ?? DEFAULT_LOAN_DURATION; ?>" min="1" max="<?= MAX_LOAN_DURATION; ?>" aria-describedby="durationHelp-<?= $book['slug']; ?>" required>
+                        <span class="input-group-text">hari</span>
                       </div>
                     </div>
                     <div class="invalid-feedback">
                       <?= $validation->getError("duration-{$book['slug']}"); ?>
+                    </div>
+                    <div id="durationHelp-<?= $book['slug']; ?>" class="form-text">
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" data-duration-target="duration-<?= $book['slug']; ?>" data-duration-value="7">7</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" data-duration-target="duration-<?= $book['slug']; ?>" data-duration-value="14">14</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" data-duration-target="duration-<?= $book['slug']; ?>" data-duration-value="30">30</button>
+                      <span class="ms-1">hari cepat, maks. <?= MAX_LOAN_DURATION; ?> hari</span>
                     </div>
                   </div>
                 </div>
@@ -106,6 +110,15 @@
 
 <?= $this->section('scripts') ?>
 <script>
+  document.querySelectorAll('[data-duration-value]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var input = document.getElementById(this.dataset.durationTarget);
 
+      if (input) {
+        input.value = this.dataset.durationValue;
+        input.focus();
+      }
+    });
+  });
 </script>
 <?= $this->endSection() ?>

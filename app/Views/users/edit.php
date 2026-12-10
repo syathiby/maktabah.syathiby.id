@@ -23,6 +23,7 @@
 $userId = $user->toArray()['id'];
 $username = $user->toArray()['username'];
 $email = $user->identities[0]->toArray()['secret'];
+$currentGroup = $user->getGroups()[0] ?? 'pustakawan';
 ?>
 
 <div class="card">
@@ -68,6 +69,18 @@ $email = $user->identities[0]->toArray()['secret'];
             <div class="invalid-feedback">
               <?= $validation->getError('password_confirm'); ?>
             </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-12 col-md-6">
+          <div class="my-3">
+            <label for="group" class="form-label">Peran</label>
+            <select class="form-select" id="group" name="group">
+              <option value="pustakawan" <?= ($oldInput['group'] ?? $currentGroup) === 'pustakawan' ? 'selected' : ''; ?>>Pustakawan / Petugas</option>
+              <option value="admin" <?= ($oldInput['group'] ?? $currentGroup) === 'admin' ? 'selected' : ''; ?>>Admin</option>
+              <option value="superadmin" <?= ($oldInput['group'] ?? $currentGroup) === 'superadmin' ? 'selected' : ''; ?>>Super Admin</option>
+            </select>
           </div>
         </div>
       </div>

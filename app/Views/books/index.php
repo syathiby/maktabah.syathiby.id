@@ -29,7 +29,7 @@
         </h5>
       </div>
       <div class="col-12 col-lg-7">
-        <div class="d-flex gap-2 justify-content-md-end">
+        <div class="d-flex flex-wrap gap-2 justify-content-md-end">
           <div>
             <form action="" method="get">
               <div class="input-group mb-3">

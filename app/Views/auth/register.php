@@ -45,9 +45,21 @@
         </div>
 
         <!-- Password (Again) -->
-        <div class="mb-5">
+        <div class="mb-4">
           <input type="password" class="form-control" name="password_confirm" inputmode="text" autocomplete="new-password" placeholder="<?= lang('Auth.passwordConfirm') ?>" required />
         </div>
+
+        <!-- Group -->
+        <?php if (! empty($showRole)) : ?>
+        <div class="mb-4">
+          <label for="group" class="form-label">Peran</label>
+          <select class="form-select" name="group" id="group">
+            <option value="pustakawan" <?= old('group') === 'pustakawan' ? 'selected' : ''; ?>>Pustakawan / Petugas</option>
+            <option value="admin" <?= old('group') === 'admin' ? 'selected' : ''; ?>>Admin</option>
+            <option value="superadmin" <?= old('group') === 'superadmin' ? 'selected' : ''; ?>>Super Admin</option>
+          </select>
+        </div>
+        <?php endif; ?>
 
         <div class="d-grid col-12 mx-auto m-3">
           <button type="submit" class="btn btn-primary btn-block"><?= lang('Auth.register') ?></button>
