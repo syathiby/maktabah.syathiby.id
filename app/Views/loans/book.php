@@ -53,7 +53,7 @@
                     const book<?= $book['id'] . $rndm; ?> = {
                       slug: "<?= $book['slug']; ?>",
                       title: "<?= "{$book['title']} ({$book['year']})"; ?>",
-                      cover: "<?= $book['book_cover']; ?>",
+                      cover: "<?= ! empty($book['book_cover']) ? $book['book_cover'] : DEFAULT_BOOK_COVER; ?>",
                       stock: "<?= $book['stock']; ?>"
                     };
 

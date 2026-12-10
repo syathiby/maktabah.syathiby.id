@@ -25,6 +25,7 @@ class LoansController extends ResourceController
 
         helper('upload');
         helper('exemplar');
+        helper('loan');
     }
 
     /**
@@ -320,23 +321,6 @@ class LoansController extends ResourceController
         return $book['quantity'] - $loanCount;
     }
 
-    protected function getMemberBorrowedCount(int $memberId): int
-    {
-        $loans = $this->loanModel
-            ->where('member_id', $memberId)
-            ->where('return_date', null)
-            ->findAll();
-
-        return array_reduce(
-            array_map(function ($loan) {
-                return (int) $loan['quantity'];
-            }, $loans),
-            function ($carry, $item) {
-                return ($carry + $item);
-            },
-            0
-        );
-    }
 
     /**
      * Return a new resource object, with default properties
@@ -385,7 +369,7 @@ class LoansController extends ResourceController
         $data = [
             'books'           => $books,
             'member'          => $member,
-            'memberBorrowed'  => $this->getMemberBorrowedCount((int) $member['id']),
+            'memberBorrowed'  => countMemberBorrowedBooks((int) $member['id']),
             'memberQuota'     => MAX_BOOKS_PER_MEMBER,
             'validation'      => $validation ?? \Config\Services::validation(),
             'oldInput'        => $oldInput,
@@ -459,7 +443,7 @@ class LoansController extends ResourceController
             $requestedBooks[] = ['book' => $book, 'quantity' => $quantity, 'duration' => (int) $duration];
         }
 
-        $borrowed = $this->getMemberBorrowedCount((int) $member['id']);
+        $borrowed = countMemberBorrowedBooks((int) $member['id']);
 
         if ($borrowed + $requestedTotal > MAX_BOOKS_PER_MEMBER) {
             session()->setFlashdata([

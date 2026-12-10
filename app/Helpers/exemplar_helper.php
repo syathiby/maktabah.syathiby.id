@@ -2,20 +2,21 @@
 
 use App\Models\BookExemplarModel;
 use App\Models\LoanExemplarModel;
+use App\Models\LoanModel;
 
 /**
  * Generates a unique label code for a physical book copy.
  */
 function generateExemplarCode(): string
 {
-    $db = \Config\Database::connect();
+    $model = new BookExemplarModel;
 
-    $sequence = (int) $db->table('book_exemplars')->countAllResults() + 1;
+    $sequence = (int) $model->withDeleted()->countAllResults() + 1;
 
     do {
         $code = 'MBK-' . str_pad((string) $sequence, 6, '0', STR_PAD_LEFT);
         $sequence++;
-    } while ($db->table('book_exemplars')->where('code', $code)->countAllResults() > 0);
+    } while ($model->withDeleted()->where('code', $code)->first() !== null);
 
     return $code;
 }
@@ -25,12 +26,11 @@ function generateExemplarCode(): string
  */
 function getBorrowedExemplarIds(int $bookId): array
 {
-    $db = \Config\Database::connect();
+    $model = new BookExemplarModel;
 
-    $rows = $db->table('loan_exemplars')
-        ->select('loan_exemplars.exemplar_id')
+    $rows = $model->select('loan_exemplars.exemplar_id')
+        ->join('loan_exemplars', 'loan_exemplars.exemplar_id = book_exemplars.id', 'inner')
         ->join('loans', 'loans.id = loan_exemplars.loan_id', 'inner')
-        ->join('book_exemplars', 'book_exemplars.id = loan_exemplars.exemplar_id', 'inner')
         ->where('book_exemplars.book_id', $bookId)
         ->where('loan_exemplars.returned_at', null)
         ->where('loans.return_date', null)
@@ -111,10 +111,9 @@ function findExemplarByCode(string $code): ?array
         return null;
     }
 
-    $db = \Config\Database::connect();
+    $model = new BookExemplarModel;
 
-    $row = $db->table('book_exemplars')
-        ->select('book_exemplars.*, books.title, books.author, books.publisher, books.isbn, books.year, books.slug as book_slug, books.rack_id, books.category_id, books.book_cover, books.deleted_at as book_deleted_at, racks.name as rack, racks.floor, categories.name as category')
+    $rows = $model->select('book_exemplars.*, books.title, books.author, books.publisher, books.isbn, books.year, books.slug as book_slug, books.rack_id, books.category_id, books.book_cover, books.deleted_at as book_deleted_at, racks.name as rack, racks.floor, categories.name as category')
         ->join('books', 'books.id = book_exemplars.book_id', 'inner')
         ->join('racks', 'racks.id = books.rack_id', 'left')
         ->join('categories', 'categories.id = books.category_id', 'left')
@@ -123,7 +122,7 @@ function findExemplarByCode(string $code): ?array
         ->get()
         ->getResultArray();
 
-    return $row[0] ?? null;
+    return $rows[0] ?? null;
 }
 
 /**
@@ -182,10 +181,9 @@ function attachExemplarsToLoan(int $loanId, array $exemplarIds): void
  */
 function releaseExemplarsFromLoan(int $loanId): void
 {
-    $db = \Config\Database::connect();
+    $model = new LoanExemplarModel;
 
-    $rows = $db->table('loan_exemplars')
-        ->select('exemplar_id')
+    $rows = $model->select('id, exemplar_id')
         ->where('loan_id', $loanId)
         ->where('returned_at', null)
         ->get()
@@ -197,10 +195,9 @@ function releaseExemplarsFromLoan(int $loanId): void
 
     $exemplarIds = array_map(fn($row) => (int) $row['exemplar_id'], $rows);
 
-    $db->table('loan_exemplars')
-        ->where('loan_id', $loanId)
-        ->where('returned_at', null)
-        ->update(['returned_at' => date('Y-m-d H:i:s')]);
+    foreach ($rows as $row) {
+        $model->update($row['id'], ['returned_at' => date('Y-m-d H:i:s')]);
+    }
 
     $exemplarModel = new BookExemplarModel;
 
@@ -214,10 +211,9 @@ function releaseExemplarsFromLoan(int $loanId): void
  */
 function getActiveLoansByExemplar(int $exemplarId): array
 {
-    $db = \Config\Database::connect();
+    $model = new LoanModel;
 
-    return $db->table('loans')
-        ->select('loans.*, members.first_name, members.last_name, members.uid as member_uid')
+    return $model->select('loans.*, members.first_name, members.last_name, members.uid as member_uid')
         ->join('loan_exemplars', 'loan_exemplars.loan_id = loans.id', 'inner')
         ->join('members', 'members.id = loans.member_id', 'left')
         ->where('loan_exemplars.exemplar_id', $exemplarId)
@@ -229,19 +225,16 @@ function getActiveLoansByExemplar(int $exemplarId): array
 }
 
 /**
- * Lists the exemplars of a book that are lent to a member on a running loan.
+ * Lists the exemplars of a book that are lent on a running loan.
  */
 function getExemplarsOfLoan(int $loanId): array
 {
-    $db = \Config\Database::connect();
+    $model = new LoanExemplarModel;
 
-    $rows = $db->table('loan_exemplars')
-        ->select('book_exemplars.id, book_exemplars.code, book_exemplars.status, book_exemplars.book_id')
+    return $model->select('book_exemplars.id, book_exemplars.code, book_exemplars.status, book_exemplars.book_id')
         ->join('book_exemplars', 'book_exemplars.id = loan_exemplars.exemplar_id', 'inner')
         ->where('loan_exemplars.loan_id', $loanId)
         ->where('loan_exemplars.returned_at', null)
         ->get()
         ->getResultArray();
-
-    return $rows;
 }

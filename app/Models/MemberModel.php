@@ -6,7 +6,6 @@ use CodeIgniter\Model;
 
 class MemberModel extends Model
 {
-    protected $DBGroup          = 'default';
     protected $table            = 'members';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;

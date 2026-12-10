@@ -6,7 +6,6 @@ use CodeIgniter\Model;
 
 class LoanExemplarModel extends Model
 {
-    protected $DBGroup          = 'default';
     protected $table            = 'loan_exemplars';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;

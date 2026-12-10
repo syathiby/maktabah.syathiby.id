@@ -6,7 +6,6 @@ use CodeIgniter\Model;
 
 class RackModel extends Model
 {
-    protected $DBGroup          = 'default';
     protected $table            = 'racks';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;

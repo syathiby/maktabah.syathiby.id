@@ -6,7 +6,6 @@ use CodeIgniter\Model;
 
 class BookStockModel extends Model
 {
-    protected $DBGroup          = 'default';
     protected $table            = 'book_stock';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;

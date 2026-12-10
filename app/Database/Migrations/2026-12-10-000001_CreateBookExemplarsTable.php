@@ -8,7 +8,7 @@ class CreateBookExemplarsTable extends Migration
 {
     public function up()
     {
-        if (in_array('book_exemplars', $this->db->listTables(), true)) {
+        if ($this->db->tableExists('book_exemplars')) {
             return;
         }
 

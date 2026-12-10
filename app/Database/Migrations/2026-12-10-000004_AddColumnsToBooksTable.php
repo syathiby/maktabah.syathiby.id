@@ -8,7 +8,7 @@ class AddColumnsToBooksTable extends Migration
 {
     public function up()
     {
-        if (! in_array('books', $this->db->listTables(), true)) {
+        if (! $this->db->tableExists('books')) {
             return;
         }
 

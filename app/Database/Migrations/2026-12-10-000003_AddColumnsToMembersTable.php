@@ -8,7 +8,7 @@ class AddColumnsToMembersTable extends Migration
 {
     public function up()
     {
-        if (! in_array('members', $this->db->listTables(), true)) {
+        if (! $this->db->tableExists('members')) {
             return;
         }
 

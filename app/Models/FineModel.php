@@ -6,7 +6,6 @@ use CodeIgniter\Model;
 
 class FineModel extends Model
 {
-    protected $DBGroup          = 'default';
     protected $table            = 'fines';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;

@@ -58,7 +58,7 @@
           <div class="col-12">
             <div class="card border border-2 border-primary overflow-hidden position-relative">
               <div class="card-body">
-                <div class="position-absolute top-50 start-0 translate-middle-y border border-black me-4" style="background-image: url(<?= base_url(BOOK_COVER_URI) . $book['book_cover']; ?>); height: 160px; width: 120px; background-position: center; background-size: cover;">
+                <div class="position-absolute top-50 start-0 translate-middle-y border border-black me-4" style="background-image: url(<?= base_url(BOOK_COVER_URI) . (! empty($book['book_cover']) ? $book['book_cover'] : DEFAULT_BOOK_COVER); ?>); height: 160px; width: 120px; background-position: center; background-size: cover;">
                 </div>
                 <div class="row">
                   <div class="col-5">

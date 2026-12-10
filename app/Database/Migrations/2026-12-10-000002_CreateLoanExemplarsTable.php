@@ -8,7 +8,7 @@ class CreateLoanExemplarsTable extends Migration
 {
     public function up()
     {
-        if (in_array('loan_exemplars', $this->db->listTables(), true)) {
+        if ($this->db->tableExists('loan_exemplars')) {
             return;
         }
 
