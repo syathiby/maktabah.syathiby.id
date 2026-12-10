@@ -1,6 +1,7 @@
 *.jpg
 *.jpeg
 *.png
+*.pdf
 
 !book_cover/book-1.jpg
 !book_cover/book-2.jpg

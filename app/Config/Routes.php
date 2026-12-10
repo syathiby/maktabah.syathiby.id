@@ -73,8 +73,8 @@ $routes->group('admin', ['filter' => 'session'], static function (RouteCollectio
     $routes->group('users', ['filter' => 'group:superadmin'], static function (RouteCollection $routes) {
         $routes->get('new', 'Users\RegisterController::index');
         $routes->post('', 'Users\RegisterController::registerAction');
+        $routes->post('status/(:num)', 'Users\UsersController::toggleStatus/$1');
     });
-    $routes->post('users/status/(:num)', 'Users\UsersController::toggleStatus/$1');
     $routes->resource('users', ['controller' => 'Users\UsersController', 'filter' => 'group:superadmin']);
 });
 

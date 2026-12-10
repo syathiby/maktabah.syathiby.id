@@ -7,11 +7,11 @@ use App\Models\LoanModel;
 /**
  * Generates a unique label code for a physical book copy.
  */
-function generateExemplarCode(): string
+function generateExemplarCode(?int $sequence = null): string
 {
     $model = new BookExemplarModel;
 
-    $sequence = (int) $model->withDeleted()->countAllResults() + 1;
+    $sequence ??= (int) $model->withDeleted()->countAllResults() + 1;
 
     do {
         $code = 'MBK-' . str_pad((string) $sequence, 6, '0', STR_PAD_LEFT);
@@ -68,10 +68,15 @@ function syncBookExemplars(int $bookId, int $targetQuantity): void
         return;
     }
 
+    $sequence = (int) $model->withDeleted()->countAllResults() + 1;
+
     for ($i = 0; $i < abs($difference); $i++) {
+        $code = generateExemplarCode($sequence);
+        $sequence = (int) substr($code, 4) + 1;
+
         $model->save([
             'book_id' => $bookId,
-            'code'    => generateExemplarCode(),
+            'code'    => $code,
             'status'  => 'available',
         ]);
     }
@@ -113,7 +118,7 @@ function findExemplarByCode(string $code): ?array
 
     $model = new BookExemplarModel;
 
-    $rows = $model->select('book_exemplars.*, books.title, books.author, books.publisher, books.isbn, books.year, books.slug as book_slug, books.rack_id, books.category_id, books.book_cover, books.deleted_at as book_deleted_at, racks.name as rack, racks.floor, categories.name as category')
+    $rows = $model->select('book_exemplars.*, books.title, books.author, books.publisher, books.isbn, books.year, books.slug as book_slug, books.rack_id, books.category_id, books.book_cover, racks.name as rack, racks.floor, categories.name as category')
         ->join('books', 'books.id = book_exemplars.book_id', 'inner')
         ->join('racks', 'racks.id = books.rack_id', 'left')
         ->join('categories', 'categories.id = books.category_id', 'left')
@@ -203,6 +208,34 @@ function releaseExemplarsFromLoan(int $loanId): void
 
     foreach ($exemplarIds as $exemplarId) {
         $exemplarModel->update($exemplarId, ['status' => 'available']);
+    }
+}
+
+/**
+ * Re-links the exemplars of a loan whose return was cancelled, so the copies
+ * are treated as lent again.
+ */
+function reopenExemplarsFromLoan(int $loanId): void
+{
+    $model = new LoanExemplarModel;
+
+    $rows = $model->select('id, exemplar_id')
+        ->where('loan_id', $loanId)
+        ->get()
+        ->getResultArray();
+
+    if ($rows === []) {
+        return;
+    }
+
+    foreach ($rows as $row) {
+        $model->update($row['id'], ['returned_at' => null]);
+    }
+
+    $exemplarModel = new BookExemplarModel;
+
+    foreach ($rows as $row) {
+        $exemplarModel->update((int) $row['exemplar_id'], ['status' => 'borrowed']);
     }
 }
 

@@ -184,6 +184,7 @@ class ReturnsController extends ResourceController
         if (empty($exemplar)) {
             return $this->response->setJSON([
                 'status'  => 'error',
+                'code'    => 'label_not_found',
                 'message' => 'Label buku tidak ditemukan.',
             ]);
         }
@@ -193,6 +194,7 @@ class ReturnsController extends ResourceController
         if (empty($activeLoans)) {
             return $this->response->setJSON([
                 'status'  => 'error',
+                'code'    => 'not_on_loan',
                 'message' => 'Buku ini sedang tidak dipinjam.',
             ]);
         }
@@ -200,6 +202,7 @@ class ReturnsController extends ResourceController
         if (count($activeLoans) > 1) {
             return $this->response->setJSON([
                 'status'  => 'error',
+                'code'    => 'multiple_loans',
                 'message' => 'Buku ini dipinjam lebih dari satu anggota, pilih dari daftar pengembalian.',
             ]);
         }
@@ -308,6 +311,14 @@ class ReturnsController extends ResourceController
                 'return_date' => $date->toDateTimeString()
             ])) {
                 session()->setFlashdata(['msg' => 'Update failed', 'error' => true]);
+
+                if ($this->request->isAJAX()) {
+                    return $this->response->setJSON([
+                        'status'  => 'error',
+                        'message' => 'Pengembalian gagal disimpan.',
+                    ]);
+                }
+
                 return redirect()->to('admin/returns/new?loan-uid=' . $loan['uid']);
             }
 
@@ -320,6 +331,14 @@ class ReturnsController extends ResourceController
                 'fine_amount' => $totalFine,
             ])) {
                 session()->setFlashdata(['msg' => 'Update failed', 'error' => true]);
+
+                if ($this->request->isAJAX()) {
+                    return $this->response->setJSON([
+                        'status'  => 'error',
+                        'message' => 'Denda gagal disimpan.',
+                    ]);
+                }
+
                 return redirect()->to('admin/returns/new?loan-uid=' . $loan['uid']);
             }
         } else {
@@ -329,6 +348,14 @@ class ReturnsController extends ResourceController
                 'qr_code' => null
             ])) {
                 session()->setFlashdata(['msg' => 'Update failed', 'error' => true]);
+
+                if ($this->request->isAJAX()) {
+                    return $this->response->setJSON([
+                        'status'  => 'error',
+                        'message' => 'Pengembalian gagal disimpan.',
+                    ]);
+                }
+
                 return redirect()->to('admin/returns/new?loan-uid=' . $loan['uid']);
             }
         }
@@ -420,6 +447,8 @@ class ReturnsController extends ResourceController
             $fine = $this->fineModel->where('loan_id', $loan['id'])->first();
             if (!empty($fine)) $this->fineModel->delete($fine['id']);
         }
+
+        reopenExemplarsFromLoan((int) $loan['id']);
 
         session()->setFlashdata(['msg' => 'Success', 'error' => false]);
         return redirect()->to('admin/returns');

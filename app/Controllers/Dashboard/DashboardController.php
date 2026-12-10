@@ -62,17 +62,13 @@ class DashboardController extends ResourceController
         $todayMidnight = $now->today()->toDateTimeString();
         $tomorrowMidnight = $now->tomorrow()->toDateTimeString();
 
-        $totalStock = 0;
+        $totalStock = (int) ($this->bookStockModel->selectSum('quantity')->get()->getRowArray()['quantity'] ?? 0);
 
-        foreach ($this->bookStockModel->findAll() as $stock) {
-            $totalStock += (int) $stock['quantity'];
-        }
-
-        $borrowed = 0;
-
-        foreach ($this->loanModel->where('return_date', null)->findAll() as $loan) {
-            $borrowed += (int) $loan['quantity'];
-        }
+        $borrowed = (int) ($this->loanModel
+            ->selectSum('quantity')
+            ->where('return_date', null)
+            ->get()
+            ->getRowArray()['quantity'] ?? 0);
 
         $loansToday = $this->loanModel
             ->where("created_at BETWEEN '{$todayMidnight}' AND '{$tomorrowMidnight}'")
@@ -160,6 +156,10 @@ class DashboardController extends ResourceController
                 continue;
             }
 
+            if (count($alerts) >= $limit) {
+                break;
+            }
+
             if ($days < 0) {
                 $status = 'Terlambat';
                 $label = 'Terlambat ' . abs($days) . ' hari';
@@ -234,27 +234,9 @@ class DashboardController extends ResourceController
 
     protected function getDataSummaries(): array
     {
-        $books = $this->bookModel
-            ->join('book_stock', 'books.id = book_stock.book_id', 'LEFT')
-            ->findAll();
-
-        $totalBookStocks = array_reduce(
-            array_map(function ($book) {
-                return $book['quantity'];
-            }, $books),
-            function ($carry, $item) {
-                return ($carry + $item);
-            },
-            0
-        );
-
         return [
-            'books'                 => $books,
-            'totalBookStock'        => $totalBookStocks,
             'racks'                 => $this->rackModel->findAll(),
             'categories'            => $this->categoryModel->findAll(),
-            'members'               => $this->memberModel->findAll(),
-            'loans'                 => $this->loanModel->findAll(),
         ];
     }
 

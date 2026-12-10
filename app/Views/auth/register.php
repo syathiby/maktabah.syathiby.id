@@ -50,6 +50,7 @@
         </div>
 
         <!-- Group -->
+        <?php if (! empty($showRole)) : ?>
         <div class="mb-4">
           <label for="group" class="form-label">Peran</label>
           <select class="form-select" name="group" id="group">
@@ -58,6 +59,7 @@
             <option value="superadmin" <?= old('group') === 'superadmin' ? 'selected' : ''; ?>>Super Admin</option>
           </select>
         </div>
+        <?php endif; ?>
 
         <div class="d-grid col-12 mx-auto m-3">
           <button type="submit" class="btn btn-primary btn-block"><?= lang('Auth.register') ?></button>

@@ -187,6 +187,21 @@ class BooksController extends ResourceController
         if ($ebookFile !== null && $ebookFile->getError() != 4) {
             $ebookFileName = uploadBookEbook($ebookFile);
             $ebookOriginalName = $ebookFile->getClientName();
+
+            if ($ebookFileName === null) {
+                $categories = $this->categoryModel->findAll();
+                $racks = $this->rackModel->findAll();
+
+                $data = [
+                    'categories' => $categories,
+                    'racks'      => $racks,
+                    'validation' => \Config\Services::validation(),
+                    'oldInput'   => $this->request->getVar(),
+                ];
+
+                session()->setFlashdata(['msg' => 'Gagal menyimpan file e-book', 'error' => true]);
+                return view('books/create', $data);
+            }
         }
 
         $slug = url_title(toValidUtf8($this->request->getVar('title') . ' ' . rand(0, 1000)), '-', true);
@@ -313,9 +328,14 @@ class BooksController extends ResourceController
         $ebookOriginalName = $book['ebook_original_name'];
 
         if ($ebookFile !== null && $ebookFile->getError() != 4) {
-            $ebookFileName = uploadBookEbook($ebookFile);
-            $ebookOriginalName = $ebookFile->getClientName();
-            deleteBookEbook($book['ebook_file']);
+            $uploadedEbook = uploadBookEbook($ebookFile);
+
+            if ($uploadedEbook === null) {
+                session()->setFlashdata(['msg' => 'Gagal menyimpan file e-book', 'error' => true]);
+            } else {
+                $ebookFileName = $uploadedEbook;
+                $ebookOriginalName = $ebookFile->getClientName();
+            }
         }
 
         $slug = $this->request->getVar('title') != $book['title']
@@ -353,6 +373,10 @@ class BooksController extends ResourceController
 
             session()->setFlashdata(['msg' => 'Update failed']);
             return view('books/edit', $data);
+        }
+
+        if ($ebookFileName !== $book['ebook_file']) {
+            deleteBookEbook($book['ebook_file']);
         }
 
         syncBookExemplars((int) $book['id'], (int) $this->request->getVar('stock'));

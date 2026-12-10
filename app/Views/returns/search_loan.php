@@ -117,7 +117,7 @@
           return;
         }
 
-        if (response.message.indexOf('Label buku tidak ditemukan') === 0) {
+        if (response.code === 'label_not_found') {
           getLoan(code);
           return;
         }
@@ -163,8 +163,7 @@
       url: "<?= base_url('admin/returns'); ?>",
       type: 'post',
       data: {
-        'loan_uid': uid,
-        'date': new Date().toISOString().slice(0, 19).replace('T', ' ')
+        'loan_uid': uid
       },
       headers: {
         'X-Requested-With': 'XMLHttpRequest',

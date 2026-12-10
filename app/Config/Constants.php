@@ -145,18 +145,6 @@ defined('MEMBERS_QR_CODE_URI') || define('MEMBERS_QR_CODE_URI', 'uploads/qr_code
 defined('LOANS_QR_CODE_PATH') || define('LOANS_QR_CODE_PATH', QR_CODES_PATH . 'loans' . DIRECTORY_SEPARATOR);
 
 /**
- * Book exemplar label QR code path
- * `public/uploads/qr_codes/exemplars/`
- */
-defined('EXEMPLARS_QR_CODE_PATH') || define('EXEMPLARS_QR_CODE_PATH', QR_CODES_PATH . 'exemplars' . DIRECTORY_SEPARATOR);
-
-/**
- * Book exemplar label QR code uri
- * `uploads/qr_codes/exemplars/`
- */
-defined('EXEMPLARS_QR_CODE_URI') || define('EXEMPLARS_QR_CODE_URI', 'uploads/qr_codes/exemplars/');
-
-/**
  * Book e-book (PDF) path
  * `public/uploads/ebooks/`
  */

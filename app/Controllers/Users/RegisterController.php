@@ -11,12 +11,6 @@ class RegisterController extends RegisterCtrl
 {
     public function index()
     {
-        // Check if registration is allowed
-        if (!setting('Auth.allowRegistration')) {
-            return redirect()->back()->withInput()
-                ->with('error', lang('Auth.registerDisabled'));
-        }
-
         /** @var Session $authenticator */
         $authenticator = auth('session')->getAuthenticator();
 
@@ -25,17 +19,11 @@ class RegisterController extends RegisterCtrl
             return redirect()->route('auth-action-show');
         }
 
-        return $this->view(setting('Auth.views')['register']);
+        return $this->view(setting('Auth.views')['register'], ['showRole' => true]);
     }
 
     public function registerAction(): RedirectResponse
     {
-        // Check if registration is allowed
-        if (!setting('Auth.allowRegistration')) {
-            return redirect()->back()->withInput()
-                ->with('error', lang('Auth.registerDisabled'));
-        }
-
         $users = $this->getUserProvider();
 
         // Validate here first, since some things,

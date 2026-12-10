@@ -95,6 +95,8 @@ vendor/
 # Internal docs & deploy scripts (NOT for public repo)
 AGENTS.md
 deploy.sh
+CLAUDE.md
+run_migrate.php
 
 # Modules Testing
 _modules/*

@@ -69,6 +69,10 @@ function deleteLoansQRCode(string|null $filename): bool
  * */
 function uploadBookEbook(\CodeIgniter\HTTP\Files\UploadedFile|null $ebook): string|null
 {
+    if (!file_exists(EBOOK_PATH)) {
+        mkdir(EBOOK_PATH, 0755, true);
+    }
+
     $ebookFileName = $ebook->getRandomName();
     $save = $ebook->move(EBOOK_PATH, $ebookFileName);
 

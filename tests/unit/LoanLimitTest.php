@@ -191,6 +191,32 @@ final class LoanLimitTest extends CIUnitTestCase
     }
 
     /**
+     * Pembatalan pengembalian harus mengaitkan kembali eksemplar ke transaksi.
+     */
+    public function testReopenExemplarsWhenReturnCancelled()
+    {
+        $memberId = $this->seedMember();
+        $bookId = $this->seedBook(2);
+
+        syncBookExemplars($bookId, 2);
+
+        $exemplars = getAvailableExemplars($bookId, 1);
+        $loanId = $this->seedLoan($memberId, $bookId, 1);
+
+        attachExemplarsToLoan($loanId, [(int) $exemplars[0]['id']]);
+        releaseExemplarsFromLoan($loanId);
+
+        $this->assertSame(0, getBookExemplarSummary($bookId)['borrowed']);
+
+        reopenExemplarsFromLoan($loanId);
+
+        $summary = getBookExemplarSummary($bookId);
+
+        $this->assertSame(1, $summary['borrowed']);
+        $this->assertSame(1, $summary['available']);
+    }
+
+    /**
      * Eksemplar kembali tersedia setelah pengembalian.
      */
     public function testReleaseExemplarsOnReturn()

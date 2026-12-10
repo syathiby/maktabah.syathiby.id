@@ -42,7 +42,11 @@ class AddColumnsToMembersTable extends Migration
             $this->forge->addColumn('members', $columns);
         }
 
-        $this->forge->addKey('nis_nim');
+        try {
+            $this->forge->addKey('nis_nim');
+        } catch (\CodeIgniter\Database\Exceptions\DatabaseException $e) {
+            // index dengan nama sama sudah ada, migration diulang
+        }
     }
 
     public function down()

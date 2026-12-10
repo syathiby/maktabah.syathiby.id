@@ -137,19 +137,25 @@ class UsersController extends ResourceController
             return redirect()->to('admin/users');
         }
 
-        if ($user->isBanned()) {
-            $user->unBan();
-            $user->active = true;
-            $this->userModel->save($user);
+        try {
+            if ($user->isBanned()) {
+                $user->unBan();
+                $user->active = true;
+                $message = 'Akun diaktifkan kembali';
+            } else {
+                $user->ban('Akun dinonaktifkan oleh administrator. Silakan hubungi pustakawan.');
+                $user->active = false;
+                $message = 'Akun dinonaktifkan';
+            }
 
-            session()->setFlashdata(['msg' => 'Akun diaktifkan kembali']);
-        } else {
-            $user->ban('Akun dinonaktifkan oleh administrator. Silakan hubungi pustakawan.');
-            $user->active = false;
-            $this->userModel->save($user);
-
-            session()->setFlashdata(['msg' => 'Akun dinonaktifkan']);
+            if (! $this->userModel->save($user)) {
+                $message = 'Gagal mengubah status akun';
+            }
+        } catch (\Throwable $e) {
+            $message = 'Gagal mengubah status akun';
         }
+
+        session()->setFlashdata(['msg' => $message]);
 
         return redirect()->to('admin/users');
     }

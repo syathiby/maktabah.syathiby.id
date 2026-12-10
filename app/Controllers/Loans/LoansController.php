@@ -454,9 +454,29 @@ class LoansController extends ResourceController
             return redirect()->to('admin/loans/new/books/search?member-uid=' . $member['uid']);
         }
 
-        $newLoanIds = [];
+        $exemplarPlan = [];
 
         foreach ($requestedBooks as $requested) {
+            $exemplars = getAvailableExemplars((int) $requested['book']['id'], $requested['quantity']);
+
+            if (count($exemplars) < $requested['quantity']) {
+                session()->setFlashdata([
+                    'msg'   => "Label buku \"{$requested['book']['title']}\" belum lengkap. Tambah stok buku terlebih dahulu.",
+                    'error' => true,
+                ]);
+
+                return redirect()->to('admin/loans/new/books/search?member-uid=' . $member['uid']);
+            }
+
+            $exemplarPlan[] = array_map(fn($exemplar) => (int) $exemplar['id'], $exemplars);
+        }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+
+        $newLoanIds = [];
+
+        foreach ($requestedBooks as $index => $requested) {
             $book = $requested['book'];
             $duration = $requested['duration'];
             $quantity = $requested['quantity'];
@@ -488,11 +508,16 @@ class LoansController extends ResourceController
 
             $loanId = (int) $this->loanModel->getInsertID();
 
-            $exemplars = getAvailableExemplars((int) $book['id'], $quantity);
-
-            attachExemplarsToLoan($loanId, array_map(fn($exemplar) => (int) $exemplar['id'], $exemplars));
+            attachExemplarsToLoan($loanId, $exemplarPlan[$index]);
 
             array_push($newLoanIds, $loanId);
+        }
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            session()->setFlashdata(['msg' => 'Peminjaman gagal disimpan', 'error' => true]);
+            return redirect()->to('admin/loans/new/books/search?member-uid=' . $member['uid']);
         }
 
         $newLoans = array_map(function ($id) {
