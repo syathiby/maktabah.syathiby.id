@@ -49,11 +49,14 @@ $routes->group('admin', ['filter' => 'session'], static function (RouteCollectio
     $routes->get('quick-scan/lookup', 'Books\QuickScanController::lookup');
 
     $routes->get('loans/new/members/search', 'Loans\LoansController::searchMember');
+    $routes->get('loans/new/members/scan', 'Loans\LoansController::scanMember');
     $routes->get('loans/new/books/search', 'Loans\LoansController::searchBook');
+    $routes->get('loans/new/books/scan', 'Loans\LoansController::scanBook');
     $routes->post('loans/new', 'Loans\LoansController::new');
     $routes->resource('loans', ['controller' => 'Loans\LoansController']);
 
     $routes->get('returns/new/search', 'Loans\ReturnsController::searchLoan');
+    $routes->get('returns/new/scan', 'Loans\ReturnsController::scanLoan');
     $routes->resource('returns', ['controller' => 'Loans\ReturnsController']);
 
     $routes->get('fines/returns/search', 'Loans\FinesController::searchReturn');

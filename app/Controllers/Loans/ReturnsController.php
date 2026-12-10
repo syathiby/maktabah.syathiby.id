@@ -27,6 +27,7 @@ class ReturnsController extends ResourceController
         $this->bookModel = new BookModel;
 
         helper('upload');
+        helper('exemplar');
     }
 
     /**
@@ -167,6 +168,74 @@ class ReturnsController extends ResourceController
         return view('returns/search_loan');
     }
 
+    public function scanLoan()
+    {
+        $code = trim((string) $this->request->getVar('code'));
+
+        if ($code === '') {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Kode label buku kosong.',
+            ]);
+        }
+
+        $exemplar = findExemplarByCode($code);
+
+        if (empty($exemplar)) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Label buku tidak ditemukan.',
+            ]);
+        }
+
+        $activeLoans = getActiveLoansByExemplar((int) $exemplar['id']);
+
+        if (empty($activeLoans)) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Buku ini sedang tidak dipinjam.',
+            ]);
+        }
+
+        if (count($activeLoans) > 1) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Buku ini dipinjam lebih dari satu anggota, pilih dari daftar pengembalian.',
+            ]);
+        }
+
+        $loan = $activeLoans[0];
+
+        $member = $this->memberModel->where('id', $loan['member_id'])->first();
+        $book = $this->bookModel->where('id', $loan['book_id'])->first();
+
+        $dueDate = Time::parse($loan['due_date'], locale: 'id');
+
+        $todayDate = new \DateTime(date('Y-m-d'));
+        $dueDateTime = new \DateTime((string) $loan['due_date']);
+
+        $daysLate = (int) $todayDate->diff($dueDateTime)->format('%r%a');
+        $isLate = $daysLate < 0;
+        $daysLate = abs($daysLate);
+
+        $finePerDay = FinesPerDayModel::getAmount();
+        $totalFine = $daysLate * (int) $loan['quantity'] * $finePerDay;
+
+        return $this->response->setJSON([
+            'status'       => 'ok',
+            'uid'          => $loan['uid'],
+            'code'         => $exemplar['code'],
+            'member_name'  => trim(($member['first_name'] ?? '') . ' ' . ($member['last_name'] ?? '')),
+            'book_title'   => $book['title'] ?? '',
+            'quantity'     => (int) $loan['quantity'],
+            'due_date'     => $dueDate->toLocalizedString('d MMMM Y'),
+            'days_late'    => $daysLate,
+            'is_late'      => $isLate,
+            'fine_per_day' => $finePerDay,
+            'fine_amount'  => $totalFine,
+        ]);
+    }
+
     /**
      * Return a new resource object, with default properties
      *
@@ -218,12 +287,21 @@ class ReturnsController extends ResourceController
         $loan = $this->loanModel->where('uid', $loanUid)->first();
 
         if (empty($loan)) {
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Peminjaman tidak ditemukan.',
+                ]);
+            }
+
             throw new PageNotFoundException('Loan not found');
         }
 
         $loanDueDate = Time::parse($loan['due_date'], locale: 'id');
 
         $isLate = $date->isAfter($loanDueDate);
+
+        $totalFine = 0;
 
         if ($isLate) {
             if (!$this->loanModel->update($loan['id'], [
@@ -255,7 +333,20 @@ class ReturnsController extends ResourceController
             }
         }
 
+        releaseExemplarsFromLoan((int) $loan['id']);
+
         session()->setFlashdata(['msg' => 'Success', 'error' => false]);
+
+        if ($this->request->isAJAX()) {
+            return $this->response->setJSON([
+                'status'      => 'ok',
+                'message'     => 'Pengembalian selesai.',
+                'fine_amount' => $totalFine,
+                'csrf_token'  => csrf_hash(),
+                'redirect'    => base_url('admin/returns'),
+            ]);
+        }
+
         return redirect()->to('admin/returns');
     }
 

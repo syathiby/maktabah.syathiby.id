@@ -22,6 +22,14 @@
           <input type="text" class="form-control" id="member_name" name="member_name" value="<?= "{$member['first_name']} {$member['last_name']}"; ?>" disabled>
         </div>
         <div class="col-12 col-md-6 mb-3">
+          <label for="member_nis" class="form-label">NIS/NIM</label>
+          <input type="text" class="form-control" id="member_nis" name="member_nis" value="<?= $member['nis_nim'] ?? '-'; ?>" disabled>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+          <label for="member_class" class="form-label">Kelas/Prodi</label>
+          <input type="text" class="form-control" id="member_class" name="member_class" value="<?= $member['class_prodi'] ?? '-'; ?>" disabled>
+        </div>
+        <div class="col-12 col-md-6 mb-3">
           <label for="member_email" class="form-label">Email</label>
           <input type="text" class="form-control" id="member_email" name="member_email" value="<?= $member['email']; ?>" disabled>
         </div>
@@ -34,6 +42,10 @@
           <input type="text" class="form-control" id="member_address" name="member_address" value="<?= $member['address']; ?>" disabled>
         </div>
       </div>
+      <p class="mb-0 text-muted fs-3">
+        Buku sedang dipinjam: <?= $memberBorrowed ?? 0; ?> dari <?= $memberQuota ?? MAX_BOOKS_PER_MEMBER; ?>,
+        sisa <?= max(($memberQuota ?? MAX_BOOKS_PER_MEMBER) - ($memberBorrowed ?? 0), 0); ?> buku
+      </p>
     </div>
   </div>
   <!-- Loan -->

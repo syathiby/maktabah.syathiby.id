@@ -161,3 +161,9 @@ defined('DEFAULT_LOAN_DURATION') || define('DEFAULT_LOAN_DURATION', 7);
  * `365`
  */
 defined('MAX_LOAN_DURATION') || define('MAX_LOAN_DURATION', 365);
+
+/**
+ * Maximum number of books a member may hold at once
+ * `5`
+ */
+defined('MAX_BOOKS_PER_MEMBER') || define('MAX_BOOKS_PER_MEMBER', 5);

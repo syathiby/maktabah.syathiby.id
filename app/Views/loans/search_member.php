@@ -24,6 +24,9 @@
     <div class="row">
       <div class="col-12 col-md-6">
         <h5 class="card-title fw-semibold">Scan QR anggota</h5>
+        <p class="text-muted fs-3">
+          Pindai kartu anggota, data peminjam langsung terisi dan langkah berikutnya terbuka otomatis.
+        </p>
         <div>
           <div id="reader" class="border border-2 border-primary my-4" style="max-width: 400px; min-height: 400px; border-radius: 10px; overflow: hidden;"></div>
           <button class="btn btn-primary mb-3" style="display: none;" id="resumeBtn" onclick="html5QrcodeScanner.resume(); this.style.display = 'none';">
@@ -34,8 +37,8 @@
       <div class="col-12 col-md-6">
         <h5 class="card-title fw-semibold mb-4">Atau cari anggota</h5>
         <div class="mb-3">
-          <label for="search" class="form-label">Cari UID, nama atau email</label>
-          <input type="text" class="form-control" id="search" name="search" placeholder="'Ikhsan', 'xibox@gmail.com'">
+          <label for="search" class="form-label">Cari NIS/NIM, UID, nama atau email</label>
+          <input type="text" class="form-control" id="search" name="search" placeholder="'2401', 'Ahmad', 'ahmad@email.com'">
           <div class="invalid-feedback">
           </div>
         </div>
@@ -79,6 +82,27 @@
     });
   }
 
+  function scanMemberData(code) {
+    jQuery.ajax({
+      url: "<?= base_url('admin/loans/new/members/scan'); ?>",
+      type: 'get',
+      data: {
+        'code': code
+      },
+      success: function(response) {
+        if (response.status === 'ok') {
+          window.location.href = response.redirect;
+          return;
+        }
+
+        $('#memberResult').html('<h5 class="card-title fw-semibold my-4 text-danger">Anggota tidak dapat dipinjamkan</h5><p class="text-danger">' + response.message + '</p>');
+      },
+      error: function(xhr, status, thrown) {
+        $('#memberResult').html('<h5 class="card-title fw-semibold my-4 text-danger">Gagal membaca kartu anggota</h5>');
+      }
+    });
+  }
+
   const html5QrcodeScanner = new Html5QrcodeScanner(
     "reader", {
       formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE]
@@ -102,7 +126,7 @@
     // show resume button
     document.querySelector('#resumeBtn').style.display = 'block';
 
-    getMemberData(decodedText);
+    scanMemberData(decodedText);
   }
 
   function onScanFailure(error) {
