@@ -122,7 +122,7 @@ $receiptNumber = 'BKD-' . str_pad((string) $return['fine_id'], 5, '0', STR_PAD_L
               </tr>
               <tr>
                 <td>Tanggal cetak</td>
-                <td><?= Time::now(locale: 'id')->toLocalizedString('d MMMM Y H:i'); ?></td>
+                <td><?= Time::now(locale: 'id')->toLocalizedString('d MMMM Y HH:i'); ?></td>
               </tr>
               <tr>
                 <td>Nama anggota</td>
