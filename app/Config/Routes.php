@@ -66,6 +66,7 @@ $routes->group('admin', ['filter' => 'session'], static function (RouteCollectio
 
     $routes->get('fines/returns/search', 'Loans\FinesController::searchReturn');
     $routes->get('fines/pay/(:any)', 'Loans\FinesController::pay/$1');
+    $routes->get('fines/receipt/(:any)', 'Loans\FinesController::receipt/$1');
     $routes->resource('fines/settings', ['controller' => 'Loans\FineSettingsController', 'filter' => 'group:superadmin']);
     $routes->resource('fines', ['controller' => 'Loans\FinesController']);
 
@@ -73,6 +74,7 @@ $routes->group('admin', ['filter' => 'session'], static function (RouteCollectio
         $routes->get('new', 'Users\RegisterController::index');
         $routes->post('', 'Users\RegisterController::registerAction');
     });
+    $routes->post('users/status/(:num)', 'Users\UsersController::toggleStatus/$1');
     $routes->resource('users', ['controller' => 'Users\UsersController', 'filter' => 'group:superadmin']);
 });
 

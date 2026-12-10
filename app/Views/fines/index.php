@@ -127,6 +127,9 @@ if (session()->getFlashdata('msg')) : ?>
                     Bayar
                   </a>
                 <?php endif; ?>
+                <a href="<?= base_url("admin/fines/receipt/{$fine['uid']}"); ?>" class="d-block btn btn-outline-primary w-100 mb-2">
+                  Bukti bayar
+                </a>
                 <a href="<?= base_url("admin/returns/{$fine['uid']}"); ?>" class="d-block btn btn-primary w-100 mb-2">
                   Detail
                 </a>

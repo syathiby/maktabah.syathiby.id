@@ -68,6 +68,20 @@ class RegisterController extends RegisterCtrl
         // Add to default group
         $users->addToDefaultGroup($user);
 
+        $requestedGroup = (string) $this->request->getVar('group');
+
+        if (in_array($requestedGroup, ['superadmin', 'admin', 'pustakawan'], true)) {
+            $currentGroups = $user->getGroups() ?? [];
+
+            foreach ($currentGroups as $currentGroup) {
+                if ($currentGroup !== $requestedGroup) {
+                    $user->removeGroup($currentGroup);
+                }
+            }
+
+            $user->addGroup($requestedGroup);
+        }
+
         Events::trigger('register', $user);
 
         /** @var Session $authenticator */

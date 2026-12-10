@@ -61,9 +61,11 @@
                 $userGroup = auth()->user()->getGroups()[0];
                 ?>
                 <?php if ($userGroup === 'superadmin') : ?>
-                  <span class="badge bg-success rounded-3 fw-semibold text-black"><?= $userGroup; ?></span>
+                  <span class="badge bg-success rounded-3 fw-semibold text-black">Super Admin</span>
                 <?php elseif ($userGroup === 'admin') : ?>
-                  <span class="badge bg-primary rounded-3 fw-semibold"><?= $userGroup; ?></span>
+                  <span class="badge bg-primary rounded-3 fw-semibold">Admin</span>
+                <?php elseif ($userGroup === 'pustakawan') : ?>
+                  <span class="badge bg-info-lt text-info rounded-3 fw-semibold">Pustakawan</span>
                 <?php else : ?>
                   <span class="badge bg-black rounded-3 fw-semibold"><?= $userGroup; ?></span>
                 <?php endif; ?>
