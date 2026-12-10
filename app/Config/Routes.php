@@ -45,6 +45,9 @@ $routes->group('admin', ['filter' => 'session'], static function (RouteCollectio
     $routes->resource('categories', ['controller' => 'Books\CategoriesController']);
     $routes->resource('racks', ['controller' => 'Books\RacksController']);
 
+    $routes->get('quick-scan', 'Books\QuickScanController::index');
+    $routes->get('quick-scan/lookup', 'Books\QuickScanController::lookup');
+
     $routes->get('loans/new/members/search', 'Loans\LoansController::searchMember');
     $routes->get('loans/new/books/search', 'Loans\LoansController::searchBook');
     $routes->post('loans/new', 'Loans\LoansController::new');

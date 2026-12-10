@@ -6,6 +6,27 @@
 
 <?= $this->section('content') ?>
 <div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <h5 class="card-title fw-semibold mb-1">Cek Cepat Buku</h5>
+            <p class="mb-0 text-muted fs-3">
+              Pindai label buku untuk melihat judul, status ketersediaan, lokasi rak, dan siapa peminjamnya.
+            </p>
+          </div>
+          <a href="<?= base_url('admin/quick-scan'); ?>" class="btn btn-primary text-nowrap">
+            <i class="ti ti-camera"></i>
+            Buka Cek Cepat Buku
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
   <!-- TOTAL JUDUL BUKU -->
   <div class="col-xl-3 col-sm-6">
     <a href="<?= base_url('admin/books'); ?>">
@@ -89,7 +110,7 @@
         <?php else : ?>
           <?php foreach ($topBooks as $index => $book) : ?>
             <div class="d-flex align-items-center mb-3">
-              <span class="badge bg-primary-lt me-3"><?= $index + 1; ?></span>
+              <span class="badge bg-primary me-3"><?= $index + 1; ?></span>
               <div class="flex-grow-1">
                 <a href="<?= base_url('admin/books/' . $book['slug']); ?>" class="text-dark fw-semibold d-block"><?= $book['title']; ?></a>
                 <span class="text-muted fs-3"><?= $book['author']; ?></span>
@@ -166,19 +187,19 @@
       </div>
       <div class="card-body">
         <div class="row text-center">
-          <div class="col-6 col-md-3">
+          <div class="col-6">
             <h4 class="text-success"><b>Anggota Baru</b></h4>
             <h3><?= count($newMembersToday) ?></h3>
           </div>
-          <div class="col-6 col-md-3">
+          <div class="col-6">
             <h4 class="text-info"><b>Peminjaman</b></h4>
             <h3><?= count($newLoansToday) ?></h3>
           </div>
-          <div class="col-6 col-md-3">
+          <div class="col-6">
             <h4 class="text-info"><b>Pengembalian</b></h4>
             <h3><?= count($newBookReturnsToday) ?></h3>
           </div>
-          <div class="col-6 col-md-3">
+          <div class="col-6">
             <h4 class="text-danger"><b>Jatuh Tempo</b></h4>
             <h3><?= count($returnDueToday) ?></h3>
           </div>

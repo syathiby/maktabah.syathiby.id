@@ -114,8 +114,10 @@ function findExemplarByCode(string $code): ?array
     $db = \Config\Database::connect();
 
     $row = $db->table('book_exemplars')
-        ->select('book_exemplars.*, books.title, books.author, books.publisher, books.slug as book_slug, books.rack_id, books.category_id, books.book_cover, books.deleted_at as book_deleted_at')
+        ->select('book_exemplars.*, books.title, books.author, books.publisher, books.isbn, books.year, books.slug as book_slug, books.rack_id, books.category_id, books.book_cover, books.deleted_at as book_deleted_at, racks.name as rack, racks.floor, categories.name as category')
         ->join('books', 'books.id = book_exemplars.book_id', 'inner')
+        ->join('racks', 'racks.id = books.rack_id', 'left')
+        ->join('categories', 'categories.id = books.category_id', 'left')
         ->where('book_exemplars.code', $code)
         ->where('book_exemplars.deleted_at', null)
         ->get()

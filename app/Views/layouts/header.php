@@ -18,6 +18,12 @@
     <div class="navbar-collapse justify-content-end px-0" id="navbarNav">
       <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-end gap-2" id="headerCollapse">
         <li class="nav-item" id="navBtn">
+          <a href="<?= base_url('admin/quick-scan'); ?>" class="btn btn-outline-primary text-nowrap">
+            <i class="ti ti-camera"></i>
+            Cek Cepat Buku
+          </a>
+        </li>
+        <li class="nav-item" id="navBtn">
           <a href=" <?= base_url('admin/loans/new/members/search'); ?>" target="_blank" class="btn btn-primary text-nowrap">
             Ajukan peminjaman
           </a>
